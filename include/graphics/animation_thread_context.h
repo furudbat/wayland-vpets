@@ -65,6 +65,10 @@ struct animation_state_t {
   platform::timestamp_ms_t last_dance_frame_ms{0};  // last dance step (beat), other frame changes (key press) excluded
   bool was_dancing{false};
 
+  // for idle sleep
+  platform::timestamp_ms_t start_activity_ms{0};
+  platform::timestamp_ms_t last_audio_activity_ms{0};
+
   // state
   bool hold_frame_after_release{false};
   bool show_boring_animation_once{false};

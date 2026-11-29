@@ -97,6 +97,14 @@ static bool is_sleep_time(const config::config_t& config) {
          (begin < end ? (now_minutes >= begin && now_minutes < end) : (now_minutes >= begin || now_minutes < end));
 }
 
+static platform::timestamp_ms_t get_last_activity_timestamp(const platform::input::input_shared_memory_t *input_shm,
+                                                            const animation_state_t& state) {
+  const platform::timestamp_ms_t last_key_pressed_timestamp =
+      input_shm ? input_shm->last_key_pressed_timestamp : state.start_activity_ms;
+  return state.last_audio_activity_ms > last_key_pressed_timestamp ? state.last_audio_activity_ms
+                                                                   : last_key_pressed_timestamp;
+}
+
 struct anim_next_frame_result_t {
   bool moved{false};
   bool frame_changed{false};
@@ -186,7 +194,7 @@ static anim_conditions_t get_anim_conditions([[maybe_unused]] const animation_th
   const auto *audio_shm = audio ? audio->shm.ptr : BONGOCAT_NULLPTR;
 
   const auto now = platform::get_current_time_ms();
-  const platform::timestamp_ms_t last_key_pressed_timestamp = input_shm ? input_shm->last_key_pressed_timestamp : now;
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, current_state);
   const platform::timestamp_ms_t fps_ms = 1000 / current_config.fps;
 
   const bool any_key_pressed =
@@ -1067,8 +1075,7 @@ anim_bongocat_idle_next_frame(animation_thread_context_t& ctx,
   const auto current_state = state;
   const auto& current_animation_result = anim_shm.animation_player_result;
   [[maybe_unused]] const int anim_index = anim_shm.anim_index;
-  const platform::timestamp_ms_t last_key_pressed_timestamp =
-      input_shm ? input_shm->last_key_pressed_timestamp : platform::get_current_time_ms();
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, state);
   assert(anim_shm.anim_type == config::config_animation_sprite_sheet_layout_t::Bongocat);
   assert(get_current_animation(ctx).type == animation_t::type_t::Bongocat);
   const auto& current_frames = get_current_animation(ctx).bongocat;
@@ -1681,7 +1688,7 @@ anim_dm_show_single_frame([[maybe_unused]] animation_thread_context_t& ctx, anim
     break;
   case animation_state_row_t::WakeUp:
     if (current_frames.frames.happy.valid) {
-      new_animation_result.sprite_sheet_col = current_frames.frames.sleep.col;
+      new_animation_result.sprite_sheet_col = current_frames.frames.happy.col;
     } else {
       new_animation_result.sprite_sheet_col = DM_FRAME_IDLE2;
     }
@@ -2086,8 +2093,7 @@ static anim_next_frame_result_t anim_dm_idle_next_frame(animation_thread_context
   const auto current_state = state;
   const auto& current_animation_result = anim_shm.animation_player_result;
   [[maybe_unused]] const int anim_index = anim_shm.anim_index;
-  const platform::timestamp_ms_t last_key_pressed_timestamp =
-      input_shm ? input_shm->last_key_pressed_timestamp : platform::get_current_time_ms();
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, state);
   assert(get_current_animation(ctx).type == animation_t::type_t::Dm);
   const auto& current_frames = get_current_animation(ctx).dm;
 
@@ -3109,8 +3115,7 @@ anim_pkmn_idle_next_frame(animation_thread_context_t& ctx,
   const auto current_state = state;
   const auto& current_animation_result = anim_shm.animation_player_result;
   [[maybe_unused]] const int anim_index = anim_shm.anim_index;
-  const platform::timestamp_ms_t last_key_pressed_timestamp =
-      input_shm ? input_shm->last_key_pressed_timestamp : platform::get_current_time_ms();
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, state);
   assert(get_current_animation(ctx).type == animation_t::type_t::Pkmn);
   const auto& current_frames = get_current_animation(ctx).pkmn;
 
@@ -3874,8 +3879,7 @@ anim_ms_agent_idle_next_frame(animation_thread_context_t& ctx,
   const auto current_state = state;
   const auto& current_animation_result = anim_shm.animation_player_result;
   [[maybe_unused]] const int anim_index = anim_shm.anim_index;
-  const platform::timestamp_ms_t last_key_pressed_timestamp =
-      input_shm ? input_shm->last_key_pressed_timestamp : platform::get_current_time_ms();
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, state);
   assert(get_current_animation(ctx).type == animation_t::type_t::MsAgent);
   const auto& current_frames = get_current_animation(ctx).ms_agent;
 
@@ -4902,8 +4906,7 @@ static anim_next_frame_result_t anim_custom_idle_next_frame(animation_context_t&
   const auto *update_shm = upd ? upd->shm.ptr : BONGOCAT_NULLPTR;
   const auto& current_animation_result = anim_shm.animation_player_result;
   [[maybe_unused]] const int anim_index = anim_shm.anim_index;
-  const platform::timestamp_ms_t last_key_pressed_timestamp =
-      input_shm ? input_shm->last_key_pressed_timestamp : platform::get_current_time_ms();
+  const platform::timestamp_ms_t last_key_pressed_timestamp = get_last_activity_timestamp(input_shm, state);
   assert(get_current_animation(ctx).type == animation_t::type_t::Custom);
   const auto& current_frames = get_current_animation(ctx).custom;
   auto& evol = anim_shm.evolution;
@@ -6245,6 +6248,24 @@ static anim_update_state_result_t anim_update_state(animation_context_t& animati
   state.frame_delta_ms_counter += state.frame_time_ms;
   state.update_delta_ms_counter += state.frame_time_ms;
 
+  if constexpr (features::EnableAudioModule) {
+    if (audio != BONGOCAT_NULLPTR && audio->shm) {
+      // read-only config
+      assert(ctx._local_copy_config != BONGOCAT_NULLPTR);
+      assert(ctx.shm != BONGOCAT_NULLPTR);
+      assert(animation_ctx._config != BONGOCAT_NULLPTR);
+      assert(audio != BONGOCAT_NULLPTR && audio->shm != BONGOCAT_NULLPTR);
+      const config::config_t& current_config = *ctx._local_copy_config;
+      // const animation_shared_memory_t& anim_shm = *ctx.shm;
+      const platform::audio::audio_shared_memory_t& audio_shm = *audio->shm;
+
+      // keep awake when playing music, can sleep when silence
+      if (current_config.enable_audio && audio_shm.active) {
+        state.last_audio_activity_ms = platform::get_current_time_ms();
+      }
+    }
+  }
+
   anim_update_state_result_t ret = [&] {
     // read-only config
     assert(ctx._local_copy_config != BONGOCAT_NULLPTR);
@@ -6477,6 +6498,8 @@ static void anim_init_state(animation_thread_context_t& ctx) {
   const config::config_t& current_config = *ctx._local_copy_config;
   assert(current_config.fps > 0);
 
+  const auto now = platform::get_current_time_ms();
+
   ctx._state.hold_frame_ms = 0;
   ctx._state.left_hold_frame_ms = 0;
   ctx._state.right_hold_frame_ms = 0;
@@ -6484,12 +6507,14 @@ static void anim_init_state(animation_thread_context_t& ctx) {
   ctx._state.update_delta_ms_counter = 0;
   ctx._state.frame_time_ns = 1000000000LL / current_config.fps;
   ctx._state.frame_time_ms = ctx._state.frame_time_ns / 1000000LL;
-  ctx._state.last_frame_update_ms = platform::get_current_time_ms();
-  ctx._state.last_frame_change_ms = platform::get_current_time_ms();
+  ctx._state.last_frame_update_ms = now;
+  ctx._state.last_frame_change_ms = now;
   ctx._state.row_state = animation_state_row_t::Idle;
   ctx._state._current_hand_mapping = platform::input::input_hand_mapping_t::None;
-  ctx._state.last_dance_frame_ms = 0;
+  ctx._state.last_dance_frame_ms = now;
   ctx._state.was_dancing = false;
+  ctx._state.start_activity_ms = now;
+  ctx._state.last_audio_activity_ms = now;
 }
 
 static void anim_init_evol(animation_context_t& animation_ctx, animation_evolution_t& state) {
