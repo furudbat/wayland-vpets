@@ -7,20 +7,23 @@
 
 namespace bongocat::assets {
       struct compact_evolution_conditions_t {
-          platform::time_sec_t next_evolution_time_sec{-1};
-          int32_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
           animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
-          size_t num_animation_indices{0};
-          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
           ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -1710,6 +1713,7 @@ namespace bongocat::assets {
         },
 
     };
+    static_assert(DMX_ANIM_COUNT < UINT16_MAX, "anim index does not fit in compact uint16_t");
     animation::animation_evolution_data_t get_dmx_evolution_data(size_t index) {
         using namespace assets;
         assert(LEN_ARRAY(dmx_evol_data_table) == DMX_ANIM_COUNT);
@@ -1718,21 +1722,21 @@ namespace bongocat::assets {
         return result;
     }
 
-    static constexpr size_t dmx_evol_stage_babyi_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_babyi_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_COCOMON_ANIM_INDEX,
         DMX_KIIMON_ANIM_INDEX,
         DMX_KURAMON_ANIM_INDEX,
         DMX_PUTTIMON_ANIM_INDEX,
         DMX_ZERIMON_ANIM_INDEX
     };
-    static constexpr size_t dmx_evol_stage_babyii_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_babyii_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_CHOCOMON_ANIM_INDEX,
         DMX_GUMMYMON_ANIM_INDEX,
         DMX_TOKOMON_X_ANIM_INDEX,
         DMX_TSUMEMON_ANIM_INDEX,
         DMX_YAAMON_ANIM_INDEX
     };
-    static constexpr size_t dmx_evol_stage_child_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_child_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_AGUMON_BLACK_X_ANIM_INDEX,
         DMX_AGUMON_X_ANIM_INDEX,
         DMX_BLUCOMON_ANIM_INDEX,
@@ -1756,7 +1760,7 @@ namespace bongocat::assets {
         DMX_SISTERMON_BLANC_ANIM_INDEX,
         DMX_TERRIERMON_X_ANIM_INDEX
     };
-    static constexpr size_t dmx_evol_stage_adult_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_adult_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_ALLOMON_X_ANIM_INDEX,
         DMX_DAMEMON_ANIM_INDEX,
         DMX_DARK_TYRANOMON_X_ANIM_INDEX,
@@ -1788,7 +1792,7 @@ namespace bongocat::assets {
         DMX_VELGRMON_ANIM_INDEX,
         DMX_WIZARMON_X_ANIM_INDEX
     };
-    static constexpr size_t dmx_evol_stage_perfect_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_perfect_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_ANGEWOMON_X_ANIM_INDEX,
         DMX_ANOMALOCARIMON_X_ANIM_INDEX,
         DMX_CANNONBEEMON_ANIM_INDEX,
@@ -1828,7 +1832,7 @@ namespace bongocat::assets {
         DMX_WERE_GARURUMON_X_ANIM_INDEX,
         DMX_YATAGARAMON_ANIM_INDEX
     };
-    static constexpr size_t dmx_evol_stage_ultimate_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t dmx_evol_stage_ultimate_indices[] ASSETS_DMX_EVOL_DATA_SECTION = {
         DMX_ALPHAMON_OURYUKEN_ANIM_INDEX,
         DMX_ALPHAMON_ANIM_INDEX,
         DMX_ANCIENT_SPHINXMON_ANIM_INDEX,

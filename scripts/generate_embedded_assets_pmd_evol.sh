@@ -314,20 +314,23 @@ echo "namespace bongocat::assets {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 # out-of-range values are a narrowing error at compile time
 cat >> "$CPP_SOURCE_GET_EVOL_OUT" <<'EOF'
       struct compact_evolution_conditions_t {
-          platform::time_sec_t next_evolution_time_sec{-1};
-          int32_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
           animation::animation_pkmn_evolution_stage_t stage{animation::animation_pkmn_evolution_stage_t::Unknown};
-          size_t num_animation_indices{0};
-          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
           ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -338,6 +341,7 @@ EOF
 echo "    static constexpr compact_evolution_data_t ${ASSETS_PREFIX_LOWER}_evol_data_table[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo -e "${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "    static_assert(${ASSETS_PREFIX_UPPER}_ANIM_COUNT < UINT16_MAX, \"anim index does not fit in compact uint16_t\");" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    animation::animation_evolution_data_t ${GET_EVOL_DATA_FUNC_NAME}(size_t index) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        using namespace assets;" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        assert(LEN_ARRAY(${ASSETS_PREFIX_LOWER}_evol_data_table) == ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURCE_GET_EVOL_OUT"
@@ -357,7 +361,7 @@ for STAGE_ENUM in "${STAGE_ENUMS[@]}"; do
     STAGE_LIST="${STAGE_LIST%, }"
     STAGE_ENUM_LOWER=$(echo "$STAGE_ENUM" | tr '[:upper:]' '[:lower:]')
     STAGE_TABLE_NAME="${ASSETS_PREFIX_LOWER}_evol_stage_${STAGE_ENUM_LOWER}_indices"
-    echo "    static constexpr size_t ${STAGE_TABLE_NAME}[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    echo "    static constexpr animation::animation_evolution_stage_indices_type_t ${STAGE_TABLE_NAME}[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
     echo "        ${STAGE_LIST//, /,$'\n'        }" >> "$CPP_SOURCE_GET_EVOL_OUT"
     echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
     CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT="${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}            case animation::animation_pkmn_evolution_stage_t::${STAGE_ENUM}:\n"

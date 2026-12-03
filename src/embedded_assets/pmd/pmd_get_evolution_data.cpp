@@ -7,20 +7,23 @@
 
 namespace bongocat::assets {
       struct compact_evolution_conditions_t {
-          platform::time_sec_t next_evolution_time_sec{-1};
-          int32_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
           animation::animation_pkmn_evolution_stage_t stage{animation::animation_pkmn_evolution_stage_t::Unknown};
-          size_t num_animation_indices{0};
-          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
           ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -8640,6 +8643,7 @@ namespace bongocat::assets {
         },
 
     };
+    static_assert(PMD_ANIM_COUNT < UINT16_MAX, "anim index does not fit in compact uint16_t");
     animation::animation_evolution_data_t get_pmd_evolution_data(size_t index) {
         using namespace assets;
         assert(LEN_ARRAY(pmd_evol_data_table) == PMD_ANIM_COUNT);
@@ -8648,7 +8652,7 @@ namespace bongocat::assets {
         return result;
     }
 
-    static constexpr size_t pmd_evol_stage_baby_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t pmd_evol_stage_baby_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
         PMD_PICHU_ANIM_INDEX,
         PMD_CLEFFA_ANIM_INDEX,
         PMD_IGGLYBUFF_ANIM_INDEX,
@@ -8669,7 +8673,7 @@ namespace bongocat::assets {
         PMD_MANTYKE_ANIM_INDEX,
         PMD_TOXEL_ANIM_INDEX
     };
-    static constexpr size_t pmd_evol_stage_stagei_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t pmd_evol_stage_stagei_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
         PMD_BULBASAUR_ANIM_INDEX,
         PMD_CHARMANDER_ANIM_INDEX,
         PMD_SQUIRTLE_ANIM_INDEX,
@@ -9122,7 +9126,7 @@ namespace bongocat::assets {
         PMD_CALYREX_ANIM_INDEX,
         PMD_ENAMORUS_ANIM_INDEX
     };
-    static constexpr size_t pmd_evol_stage_stageii_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t pmd_evol_stage_stageii_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
         PMD_IVYSAUR_ANIM_INDEX,
         PMD_CHARMELEON_ANIM_INDEX,
         PMD_WARTORTLE_ANIM_INDEX,
@@ -9417,7 +9421,7 @@ namespace bongocat::assets {
         PMD_SNEASLER_ANIM_INDEX,
         PMD_OVERQWIL_ANIM_INDEX
     };
-    static constexpr size_t pmd_evol_stage_stageiii_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t pmd_evol_stage_stageiii_indices[] ASSETS_PMD_EVOL_DATA_SECTION = {
         PMD_VENUSAUR_ANIM_INDEX,
         PMD_CHARIZARD_ANIM_INDEX,
         PMD_BLASTOISE_ANIM_INDEX,

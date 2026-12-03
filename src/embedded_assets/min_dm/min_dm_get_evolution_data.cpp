@@ -6,27 +6,30 @@
 /// @NOTE: Generated evolution data min_dm
 
 namespace bongocat::assets {
-      struct compact_evolution_conditions_t {
-          platform::time_sec_t next_evolution_time_sec{-1};
-          int32_t min_lvl{-1};
-      };
-      struct compact_evolution_data_t {
-          compact_evolution_conditions_t conditions;
-          animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
-          size_t num_animation_indices{0};
-          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
-      };
-      static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
-          animation::animation_evolution_data_t ret;
-          ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
-          ret.conditions.min_lvl = data.conditions.min_lvl;
-          ret.current_stage = data.stage;
-          ret.num_animation_indices = data.num_animation_indices;
-          for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
-              ret.animation_indices[i] = data.animation_indices[i];
-          }
-          return ret;
-      }
+    struct compact_evolution_conditions_t {
+        platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+        int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
+    };
+    static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
+    struct compact_evolution_data_t {
+        compact_evolution_conditions_t conditions;
+        animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
+        uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+        animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
+    };
+    static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
+    static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
+        animation::animation_evolution_data_t ret;
+        ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
+        ret.conditions.min_lvl = data.conditions.min_lvl;
+        ret.current_stage = data.stage;
+        assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
+        ret.num_animation_indices = data.num_animation_indices;
+        for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
+            ret.animation_indices[i] = data.animation_indices[i];
+        }
+        return ret;
+    }
     static constexpr compact_evolution_data_t min_dm_evol_data_table[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         // Name: Botamon
         {
@@ -170,23 +173,24 @@ namespace bongocat::assets {
         },
     };
     static_assert(LEN_ARRAY(min_dm_evol_data_table) == MIN_DM_ANIM_COUNT, "re-run scripts/generate_embedded_assets_min_dm_evol.sh");
+    static_assert(MIN_DM_ANIM_COUNT < UINT16_MAX, "anim index does not fit in compact uint16_t");
     animation::animation_evolution_data_t get_min_dm_evolution_data(size_t index) {
         using namespace assets;
         assert(index < MIN_DM_ANIM_COUNT);
         return expand_evolution_data(min_dm_evol_data_table[index]);
     }
 
-    static constexpr size_t min_dm_evol_stage_babyi_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t min_dm_evol_stage_babyi_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         MIN_DM_BOTAMON_ANIM_INDEX
     };
-    static constexpr size_t min_dm_evol_stage_babyii_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t min_dm_evol_stage_babyii_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         MIN_DM_KOROMON_ANIM_INDEX
     };
-    static constexpr size_t min_dm_evol_stage_child_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t min_dm_evol_stage_child_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         MIN_DM_AGUMON_ANIM_INDEX,
         MIN_DM_BETAMON_ANIM_INDEX
     };
-    static constexpr size_t min_dm_evol_stage_adult_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t min_dm_evol_stage_adult_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         MIN_DM_GREYMON_ANIM_INDEX,
         MIN_DM_TYRANOMON_ANIM_INDEX,
         MIN_DM_DEVIMON_ANIM_INDEX,
@@ -195,7 +199,7 @@ namespace bongocat::assets {
         MIN_DM_SEADRAMON_ANIM_INDEX,
         MIN_DM_NUMEMON_ANIM_INDEX
     };
-    static constexpr size_t min_dm_evol_stage_perfect_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
+    static constexpr animation::animation_evolution_stage_indices_type_t min_dm_evol_stage_perfect_indices[] ASSETS_MIN_DM_EVOL_DATA_SECTION = {
         MIN_DM_METAL_GREYMON_ANIM_INDEX,
         MIN_DM_MAMEMON_ANIM_INDEX,
         MIN_DM_MONZAEMON_ANIM_INDEX

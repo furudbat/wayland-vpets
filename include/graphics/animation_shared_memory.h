@@ -36,8 +36,9 @@ struct animation_evolution_data_t {
   size_t num_animation_indices{0};
   size_t animation_indices[MAX_ANIMATION_EVOLUTION_INDICIES];
 };
+using animation_evolution_stage_indices_type_t = uint16_t;
 struct animation_evolution_stage_indices_t {
-  const size_t *indices{BONGOCAT_NULLPTR};
+  const animation_evolution_stage_indices_type_t *indices{BONGOCAT_NULLPTR};
   size_t count{0};
 };
 struct animation_evolution_t {
