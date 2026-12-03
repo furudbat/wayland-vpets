@@ -6460,13 +6460,19 @@ static bool anim_evolution_stat(animation_context_t& animation_ctx, animation_ev
       if (can_evol) {
         assert(evol_data.num_animation_indices > 0);
         // assert(evol_data.num_animation_indices <= UINT32_MAX);
+
         //  randomize evolution
         const size_t next_animation_index =
             ctx._rng.range(0, static_cast<uint32_t>(evol_data.num_animation_indices) - 1);
         // assert(evol_data.num_animation_indices <= SIZE_MAX);
+
         //  prep evol
-        state._evolution_pending_animation_index =
-            evol_data.animation_indices[next_animation_index % static_cast<size_t>(evol_data.num_animation_indices)];
+        assert(next_animation_index <= SSIZE_MAX);
+        assert(evol_data.num_animation_indices <= SSIZE_MAX);
+        assert(evol_data.num_animation_indices > 0);
+        const size_t new_anime_index = next_animation_index % evol_data.num_animation_indices;
+        assert(evol_data.animation_indices[new_anime_index] <= SSIZE_MAX);
+        state._evolution_pending_animation_index = static_cast<ssize_t>(evol_data.animation_indices[new_anime_index]);
         state._evolution_pending = true;
       }
     }
@@ -6479,7 +6485,7 @@ static bool anim_evolution_stat(animation_context_t& animation_ctx, animation_ev
 // ANIMATION THREAD MANAGEMENT MODULE
 // =============================================================================
 
-struct update_config_reload_sprite_sheet_result {
+struct update_config_reload_sprite_sheet_result_t {
   int32_t old_anim_index{0};
   int32_t new_anim_index{0};
   bool evolution{false};
@@ -6488,7 +6494,7 @@ struct update_config_reload_sprite_sheet_result {
 struct update_config_reload_sprite_sheet_options_t {
   bool force_reload{false};
 };
-update_config_reload_sprite_sheet_result
+update_config_reload_sprite_sheet_result_t
 update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
                                   update_config_reload_sprite_sheet_options_t options = {});
 
@@ -7280,7 +7286,7 @@ BONGOCAT_NODISCARD static int rand_animation_index(animation_thread_context_t& c
   return config.animation_index;
 }
 
-update_config_reload_sprite_sheet_result
+update_config_reload_sprite_sheet_result_t
 update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
                                   update_config_reload_sprite_sheet_options_t options) {
   using namespace assets;
@@ -7309,7 +7315,7 @@ update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
     anim_shm._anim_index_changed = old_anim_index_changed;
   };
 
-  update_config_reload_sprite_sheet_result ret;
+  update_config_reload_sprite_sheet_result_t ret;
   ret.old_anim_index = old_anim_index;
 
   anim_shm.anim_type = current_config.animation_sprite_sheet_layout;
@@ -7364,7 +7370,8 @@ update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
     // change anim_index from evolution
     if (anim_shm.evolution._evolution_pending && anim_shm.evolution._swap_animation) {
       if (anim_shm.evolution._evolution_pending_animation_index >= 0) {
-        anim_shm.anim_index = anim_shm.evolution._evolution_pending_animation_index;
+        assert(anim_shm.evolution._evolution_pending_animation_index <= INT32_MAX);
+        anim_shm.anim_index = static_cast<int32_t>(anim_shm.evolution._evolution_pending_animation_index);
         anim_shm._anim_index_changed = flag_add(anim_shm._anim_index_changed, anim_index_changed_t::Evolution);
         ret.evolution = true;
       }
@@ -7375,9 +7382,9 @@ update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
   }
 
   [[maybe_unused]] const auto t0 = platform::get_current_time_us();
-  if (features::EnableLazyLoadAssets ||
-      (features::EnableBongocatSvg && ctx.shm->anim_type == config::config_animation_sprite_sheet_layout_t::Bongocat) ||
-      options.force_reload) {
+  const bool is_bongocat_svg = features::EnableBongocatSvg && ctx.shm &&
+                               ctx.shm->anim_type == config::config_animation_sprite_sheet_layout_t::Bongocat;
+  if (features::EnableLazyLoadAssets || is_bongocat_svg || options.force_reload) {
     auto [result, error] = hot_load_animation(ctx);
     if (error == bongocat_error_t::BONGOCAT_SUCCESS) {
       ret.animation_name_change = old_anim_index != ctx.shm->anim_index;

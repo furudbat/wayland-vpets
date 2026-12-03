@@ -6,7 +6,7 @@
 #include "utils/system_memory.h"
 #include "utils/time.h"
 
-//#include <type_traits>
+// #include <type_traits>
 
 namespace bongocat::animation {
 enum class animation_player_custom_overwrite_mirror_x : uint8_t {
@@ -24,7 +24,6 @@ struct animation_evolution_conditions_t {
   platform::time_sec_t next_evolution_time_sec{-1};
   int32_t min_lvl{-1};
 };
-
 
 enum class animation_dm_evolution_stage_t : int8_t {
   Unknown = -1,
@@ -57,10 +56,8 @@ struct animation_evolution_stage_t {
   } type{type_t::None};
 
   constexpr animation_evolution_stage_t() noexcept : level(animation_dm_evolution_stage_t::Unknown) {}
-  constexpr animation_evolution_stage_t(animation_dm_evolution_stage_t l) noexcept
-      : level(l), type(type_t::Dm) {}
-  constexpr animation_evolution_stage_t(animation_pkmn_evolution_stage_t s) noexcept
-      : stage(s), type(type_t::Pkmn) {}
+  constexpr animation_evolution_stage_t(animation_dm_evolution_stage_t l) noexcept : level(l), type(type_t::Dm) {}
+  constexpr animation_evolution_stage_t(animation_pkmn_evolution_stage_t s) noexcept : stage(s), type(type_t::Pkmn) {}
 
   constexpr animation_evolution_stage_t(const animation_evolution_stage_t&) noexcept = default;
   constexpr animation_evolution_stage_t(animation_evolution_stage_t&&) noexcept = default;
@@ -79,27 +76,28 @@ struct animation_evolution_stage_t {
     return *this;
   }
 
-  //BONGOCAT_NODISCARD constexpr animation_evolution_stage_type_t type() const noexcept { return m_type; }
-  //BONGOCAT_NODISCARD constexpr bool is_dm() const noexcept { return m_type == animation_evolution_stage_type_t::Dm; }
-  //BONGOCAT_NODISCARD constexpr bool is_pkmn() const noexcept { return m_type == animation_evolution_stage_type_t::Pkmn; }
+  // BONGOCAT_NODISCARD constexpr animation_evolution_stage_type_t type() const noexcept { return m_type; }
+  // BONGOCAT_NODISCARD constexpr bool is_dm() const noexcept { return m_type == animation_evolution_stage_type_t::Dm; }
+  // BONGOCAT_NODISCARD constexpr bool is_pkmn() const noexcept { return m_type ==
+  // animation_evolution_stage_type_t::Pkmn; }
 
   BONGOCAT_NODISCARD constexpr bool operator==(const animation_evolution_stage_t& other) const noexcept {
     if (type != other.type) {
       return false;
     }
     switch (type) {
-      case type_t::Dm:
-        return level == other.level;
-      case type_t::Pkmn:
-        return stage == other.stage;
-      case type_t::None:
-        return type == other.type;
+    case type_t::Dm:
+      return level == other.level;
+    case type_t::Pkmn:
+      return stage == other.stage;
+    case type_t::None:
+      return type == other.type;
     }
     return false;
   }
 };
-//static_assert(sizeof(animation_evolution_stage_t) == sizeof(uint8_t) + sizeof(int8_t));
-//static_assert(std::is_trivially_copyable_v<animation_evolution_stage_t>);
+// static_assert(sizeof(animation_evolution_stage_t) == sizeof(uint8_t) + sizeof(int8_t));
+// static_assert(std::is_trivially_copyable_v<animation_evolution_stage_t>);
 
 inline constexpr int32_t MIN_ANIMATION_EVOLUTION_LEVEL = 1;
 inline constexpr int32_t MAX_ANIMATION_EVOLUTION_LEVEL = 100;
@@ -110,8 +108,8 @@ struct animation_evolution_data_t {
   animation_evolution_conditions_t conditions;
   animation_evolution_stage_t current_stage{};
 
-  int32_t num_animation_indices{0};
-  int32_t animation_indices[MAX_ANIMATION_EVOLUTION_INDICIES];
+  size_t num_animation_indices{0};
+  size_t animation_indices[MAX_ANIMATION_EVOLUTION_INDICIES];
 };
 struct animation_evolution_stage_indices_t {
   const size_t *indices{BONGOCAT_NULLPTR};
@@ -132,7 +130,7 @@ struct animation_evolution_t {
   // bool _night_time{false};
 
   bool _evolution_pending{false};  ///< evolution got triggerred but state is not idle
-  int32_t _evolution_pending_animation_index{-1};
+  ssize_t _evolution_pending_animation_index{-1};
   bool _swap_animation{false};
 };
 

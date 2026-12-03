@@ -10,5 +10,6 @@
 
 namespace bongocat::assets {
 BONGOCAT_NODISCARD extern animation::animation_evolution_data_t get_dmc_evolution_data(size_t i);
+BONGOCAT_NODISCARD extern animation::animation_evolution_stage_indices_t get_dmc_evolution_stage_indices(animation::animation_dm_evolution_stage_t stage);
 }
 #endif

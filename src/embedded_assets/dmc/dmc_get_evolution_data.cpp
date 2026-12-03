@@ -7,18 +7,20 @@
 
 namespace bongocat::assets {
       struct compact_evolution_conditions_t {
-          int32_t next_evolution_time_sec{-1};
-          int8_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};
+          int32_t min_lvl{-1};
       };
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
-          uint8_t num_animation_indices{0};
-          int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
+          size_t num_animation_indices{0};
+          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
       };
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
+          ret.current_stage = data.stage;
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -30,6 +32,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_GREYMON_ANIM_INDEX ,DMC_TYRANOMON_ANIM_INDEX ,DMC_DEVIMON_ANIM_INDEX ,DMC_MERAMON_ANIM_INDEX ,DMC_NUMEMON_ANIM_INDEX
@@ -39,6 +42,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_GREYMON_VIRUS_ANIM_INDEX
@@ -48,6 +52,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_HI_ANDROMON_ANIM_INDEX
@@ -57,6 +62,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_SKULL_GREYMON_ANIM_INDEX
@@ -66,6 +72,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GIROMON_ANIM_INDEX
@@ -75,6 +82,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = 230400 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_CHAOSMON_ANIM_INDEX
@@ -84,6 +92,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -93,6 +102,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_DEVIMON_ANIM_INDEX ,DMC_MERAMON_ANIM_INDEX ,DMC_AIRDRAMON_ANIM_INDEX ,DMC_SEADRAMON_ANIM_INDEX ,DMC_NUMEMON_ANIM_INDEX
@@ -102,6 +112,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_SKULL_GREYMON_ANIM_INDEX
@@ -111,6 +122,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = 230400 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_OMEGAMON_ALTER_S_ANIM_INDEX
@@ -120,6 +132,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -129,6 +142,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby I
             .conditions = { .next_evolution_time_sec = 600 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyI,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_KOROMON_ANIM_INDEX
@@ -138,6 +152,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GIROMON_ANIM_INDEX
@@ -147,6 +162,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -156,6 +172,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -165,6 +182,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_BANCHO_LEOMON_ANIM_INDEX ,DMC_MILLENNIUMON_ANIM_INDEX
@@ -174,6 +192,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_PICCOLOMON_ANIM_INDEX
@@ -183,6 +202,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MEGADRAMON_ANIM_INDEX
@@ -192,6 +212,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = 230400 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_OMEGAMON_ALTER_S_ANIM_INDEX
@@ -201,6 +222,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_NANOMON_ANIM_INDEX
@@ -210,6 +232,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = 230400 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_CHAOSMON_ANIM_INDEX ,DMC_CHAOSDRAMON_ANIM_INDEX
@@ -219,6 +242,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_TYRANOMON_ANIM_INDEX
@@ -228,6 +252,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_NANOMON_ANIM_INDEX
@@ -237,6 +262,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_TYRANOMON_ANIM_INDEX
@@ -246,6 +272,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_GREYMON_VIRUS_ANIM_INDEX
@@ -255,6 +282,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GANKOOMON_ANIM_INDEX
@@ -264,6 +292,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GIROMON_ANIM_INDEX
@@ -273,6 +302,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -282,6 +312,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_ANGEMON_ANIM_INDEX ,DMC_YUKIDARUMON_ANIM_INDEX ,DMC_BIRDRAMON_ANIM_INDEX ,DMC_WHAMON_ANIM_INDEX ,DMC_VEGIMON_ANIM_INDEX
@@ -291,6 +322,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_BANCHO_LEOMON_ANIM_INDEX
@@ -300,6 +332,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GAIOUMON_ANIM_INDEX
@@ -309,6 +342,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_TYRANOMON_ANIM_INDEX
@@ -318,6 +352,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_KABUTERIMON_ANIM_INDEX ,DMC_GARURUMON_ANIM_INDEX ,DMC_ANGEMON_ANIM_INDEX ,DMC_YUKIDARUMON_ANIM_INDEX ,DMC_VEGIMON_ANIM_INDEX
@@ -327,6 +362,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -336,6 +372,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -345,6 +382,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_MAMEMON_ANIM_INDEX
@@ -354,6 +392,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_DARK_TYRANOMON_ANIM_INDEX ,DMC_CYCLOMON_ANIM_INDEX ,DMC_DEVIDRAMON_ANIM_INDEX ,DMC_TUSKMON_ANIM_INDEX ,DMC_RAREMON_ANIM_INDEX
@@ -363,6 +402,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_GOKUMON_ANIM_INDEX
@@ -372,6 +412,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_DEVIDRAMON_ANIM_INDEX ,DMC_TUSKMON_ANIM_INDEX ,DMC_FLYMON_ANIM_INDEX ,DMC_DELTAMON_ANIM_INDEX ,DMC_RAREMON_ANIM_INDEX
@@ -381,6 +422,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -390,6 +432,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_GREYMON_VIRUS_ANIM_INDEX
@@ -399,6 +442,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -408,6 +452,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_SKULL_GREYMON_ANIM_INDEX
@@ -417,6 +462,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby II
             .conditions = { .next_evolution_time_sec = 43200 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyII,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_AGUMON_ANIM_INDEX ,DMC_BETAMON_ANIM_INDEX
@@ -426,6 +472,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_OGREMON_ANIM_INDEX ,DMC_BAKEMON_ANIM_INDEX ,DMC_SHELLMON_ANIM_INDEX ,DMC_DRIMOGEMON_ANIM_INDEX ,DMC_SCUMON_ANIM_INDEX
@@ -435,6 +482,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_PICCOLOMON_ANIM_INDEX
@@ -444,6 +492,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MEGADRAMON_ANIM_INDEX
@@ -453,6 +502,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_BANCHO_MAMEMON_ANIM_INDEX
@@ -462,6 +512,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_DARKDRAMON_ANIM_INDEX
@@ -471,6 +522,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MAMEMON_ANIM_INDEX
@@ -480,6 +532,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_BLITZ_GREYMON_ANIM_INDEX
@@ -489,6 +542,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_CRES_GARURUMON_ANIM_INDEX
@@ -498,6 +552,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MUGENDRAMON_ANIM_INDEX
@@ -507,6 +562,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -516,6 +572,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_PICCOLOMON_ANIM_INDEX
@@ -525,6 +582,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MEGADRAMON_ANIM_INDEX
@@ -534,6 +592,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_SHIN_MONZAEMON_ANIM_INDEX
@@ -543,6 +602,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = 230400 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_MILLENNIUMON_ANIM_INDEX ,DMC_CHAOSDRAMON_ANIM_INDEX
@@ -552,6 +612,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_DIGITAMAMON_ANIM_INDEX
@@ -561,6 +622,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_RAIDENMON_ANIM_INDEX
@@ -570,6 +632,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MONZAEMON_ANIM_INDEX
@@ -579,6 +642,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_ANDROMON_ANIM_INDEX
@@ -588,6 +652,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -597,6 +662,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby II
             .conditions = { .next_evolution_time_sec = 43200 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyII,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_GAZIMON_ANIM_INDEX ,DMC_GIZAMON_ANIM_INDEX
@@ -606,6 +672,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_LEOMON_ANIM_INDEX ,DMC_KUWAGAMON_ANIM_INDEX ,DMC_COELAMON_ANIM_INDEX ,DMC_MOJYAMON_ANIM_INDEX ,DMC_NANIMON_ANIM_INDEX
@@ -615,6 +682,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_UNIMON_ANIM_INDEX ,DMC_CENTAURMON_ANIM_INDEX ,DMC_OGREMON_ANIM_INDEX ,DMC_BAKEMON_ANIM_INDEX ,DMC_SCUMON_ANIM_INDEX
@@ -624,6 +692,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_BLOOM_LORDMON_ANIM_INDEX
@@ -633,6 +702,7 @@ namespace bongocat::assets {
         {
             // Stage: Child
             .conditions = { .next_evolution_time_sec = 86400 },
+            .stage = animation::animation_dm_evolution_stage_t::Child,
             .num_animation_indices = 5,
             .animation_indices = {
                 DMC_MONOCHROMON_ANIM_INDEX ,DMC_COCKATRIMON_ANIM_INDEX ,DMC_LEOMON_ANIM_INDEX ,DMC_KUWAGAMON_ANIM_INDEX ,DMC_NANIMON_ANIM_INDEX
@@ -642,6 +712,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby I
             .conditions = { .next_evolution_time_sec = 600 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyI,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_TOKOMON_ANIM_INDEX
@@ -651,6 +722,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby I
             .conditions = { .next_evolution_time_sec = 600 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyI,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_TSUNOMON_ANIM_INDEX
@@ -660,6 +732,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -669,6 +742,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_EX_TYRANOMON_ANIM_INDEX
@@ -678,6 +752,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_ETEMON_ANIM_INDEX ,DMC_CHIMAIRAMON_ANIM_INDEX
@@ -687,6 +762,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MAMEMON_ANIM_INDEX
@@ -696,6 +772,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_ANDROMON_ANIM_INDEX
@@ -705,6 +782,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -714,6 +792,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_SKULL_MAMMON_ANIM_INDEX
@@ -723,6 +802,7 @@ namespace bongocat::assets {
         {
             // Stage: Ultimate
             .conditions = { .next_evolution_time_sec = -1 },
+            .stage = animation::animation_dm_evolution_stage_t::Ultimate,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -732,6 +812,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby II
             .conditions = { .next_evolution_time_sec = 43200 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyII,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_PIYOMON_ANIM_INDEX ,DMC_PALMON_ANIM_INDEX
@@ -741,6 +822,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby II
             .conditions = { .next_evolution_time_sec = 43200 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyII,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_PATAMON_ANIM_INDEX ,DMC_KUNEMON_ANIM_INDEX
@@ -750,6 +832,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby II
             .conditions = { .next_evolution_time_sec = 43200 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyII,
             .num_animation_indices = 2,
             .animation_indices = {
                 DMC_GABUMON_ANIM_INDEX ,DMC_ELECMON_ANIM_INDEX
@@ -759,6 +842,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_NANOMON_ANIM_INDEX
@@ -768,6 +852,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_MAMEMON_ANIM_INDEX
@@ -777,6 +862,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_ANDROMON_ANIM_INDEX
@@ -786,6 +872,7 @@ namespace bongocat::assets {
         {
             // Stage: Perfect
             .conditions = { .next_evolution_time_sec = 172800 },
+            .stage = animation::animation_dm_evolution_stage_t::Perfect,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_EBEMON_ANIM_INDEX
@@ -795,6 +882,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_VADEMON_ANIM_INDEX
@@ -804,6 +892,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_MAMEMON_ANIM_INDEX
@@ -813,6 +902,7 @@ namespace bongocat::assets {
         {
             // Stage: Adult
             .conditions = { .next_evolution_time_sec = 129600 },
+            .stage = animation::animation_dm_evolution_stage_t::Adult,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_METAL_MAMEMON_ANIM_INDEX
@@ -822,6 +912,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby I
             .conditions = { .next_evolution_time_sec = 600 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyI,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_TANEMON_ANIM_INDEX
@@ -831,6 +922,7 @@ namespace bongocat::assets {
         {
             // Stage: Baby I
             .conditions = { .next_evolution_time_sec = 600 },
+            .stage = animation::animation_dm_evolution_stage_t::BabyI,
             .num_animation_indices = 1,
             .animation_indices = {
                 DMC_PAGUMON_ANIM_INDEX
@@ -844,6 +936,128 @@ namespace bongocat::assets {
         assert(index < DMC_ANIM_COUNT);
         auto result = expand_evolution_data(dmc_evol_data_table[index]);
         return result;
+    }
+
+    static constexpr size_t dmc_evol_stage_babyi_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_BOTAMON_ANIM_INDEX,
+        DMC_POYOMON_ANIM_INDEX,
+        DMC_PUNIMON_ANIM_INDEX,
+        DMC_YURAMON_ANIM_INDEX,
+        DMC_ZURUMON_ANIM_INDEX
+    };
+    static constexpr size_t dmc_evol_stage_babyii_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_KOROMON_ANIM_INDEX,
+        DMC_PAGUMON_ANIM_INDEX,
+        DMC_TANEMON_ANIM_INDEX,
+        DMC_TOKOMON_ANIM_INDEX,
+        DMC_TSUNOMON_ANIM_INDEX
+    };
+    static constexpr size_t dmc_evol_stage_child_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_AGUMON_ANIM_INDEX,
+        DMC_BETAMON_ANIM_INDEX,
+        DMC_ELECMON_ANIM_INDEX,
+        DMC_GABUMON_ANIM_INDEX,
+        DMC_GAZIMON_ANIM_INDEX,
+        DMC_GIZAMON_ANIM_INDEX,
+        DMC_KUNEMON_ANIM_INDEX,
+        DMC_PALMON_ANIM_INDEX,
+        DMC_PATAMON_ANIM_INDEX,
+        DMC_PIYOMON_ANIM_INDEX
+    };
+    static constexpr size_t dmc_evol_stage_adult_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_AIRDRAMON_ANIM_INDEX,
+        DMC_ANGEMON_ANIM_INDEX,
+        DMC_BAKEMON_ANIM_INDEX,
+        DMC_BIRDRAMON_ANIM_INDEX,
+        DMC_CENTAURMON_ANIM_INDEX,
+        DMC_COCKATRIMON_ANIM_INDEX,
+        DMC_COELAMON_ANIM_INDEX,
+        DMC_CYCLOMON_ANIM_INDEX,
+        DMC_DARK_TYRANOMON_ANIM_INDEX,
+        DMC_DELTAMON_ANIM_INDEX,
+        DMC_DEVIDRAMON_ANIM_INDEX,
+        DMC_DEVIMON_ANIM_INDEX,
+        DMC_DRIMOGEMON_ANIM_INDEX,
+        DMC_FLYMON_ANIM_INDEX,
+        DMC_GARURUMON_ANIM_INDEX,
+        DMC_GREYMON_ANIM_INDEX,
+        DMC_KABUTERIMON_ANIM_INDEX,
+        DMC_KUWAGAMON_ANIM_INDEX,
+        DMC_LEOMON_ANIM_INDEX,
+        DMC_MERAMON_ANIM_INDEX,
+        DMC_MOJYAMON_ANIM_INDEX,
+        DMC_MONOCHROMON_ANIM_INDEX,
+        DMC_NANIMON_ANIM_INDEX,
+        DMC_NUMEMON_ANIM_INDEX,
+        DMC_OGREMON_ANIM_INDEX,
+        DMC_RAREMON_ANIM_INDEX,
+        DMC_SCUMON_ANIM_INDEX,
+        DMC_SEADRAMON_ANIM_INDEX,
+        DMC_SHELLMON_ANIM_INDEX,
+        DMC_TUSKMON_ANIM_INDEX,
+        DMC_TYRANOMON_ANIM_INDEX,
+        DMC_UNIMON_ANIM_INDEX,
+        DMC_VEGIMON_ANIM_INDEX,
+        DMC_WHAMON_ANIM_INDEX,
+        DMC_YUKIDARUMON_ANIM_INDEX
+    };
+    static constexpr size_t dmc_evol_stage_perfect_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_ANDROMON_ANIM_INDEX,
+        DMC_CHIMAIRAMON_ANIM_INDEX,
+        DMC_DIGITAMAMON_ANIM_INDEX,
+        DMC_ETEMON_ANIM_INDEX,
+        DMC_EX_TYRANOMON_ANIM_INDEX,
+        DMC_GIROMON_ANIM_INDEX,
+        DMC_MAMEMON_ANIM_INDEX,
+        DMC_MEGADRAMON_ANIM_INDEX,
+        DMC_METAL_GREYMON_VIRUS_ANIM_INDEX,
+        DMC_METAL_MAMEMON_ANIM_INDEX,
+        DMC_METAL_TYRANOMON_ANIM_INDEX,
+        DMC_MONZAEMON_ANIM_INDEX,
+        DMC_NANOMON_ANIM_INDEX,
+        DMC_PICCOLOMON_ANIM_INDEX,
+        DMC_SKULL_GREYMON_ANIM_INDEX,
+        DMC_VADEMON_ANIM_INDEX
+    };
+    static constexpr size_t dmc_evol_stage_ultimate_indices[] ASSETS_DMC_EVOL_DATA_SECTION = {
+        DMC_BANCHO_LEOMON_ANIM_INDEX,
+        DMC_BANCHO_MAMEMON_ANIM_INDEX,
+        DMC_BLITZ_GREYMON_ANIM_INDEX,
+        DMC_BLOOM_LORDMON_ANIM_INDEX,
+        DMC_CHAOSDRAMON_ANIM_INDEX,
+        DMC_CHAOSMON_ANIM_INDEX,
+        DMC_CRES_GARURUMON_ANIM_INDEX,
+        DMC_DARKDRAMON_ANIM_INDEX,
+        DMC_EBEMON_ANIM_INDEX,
+        DMC_GAIOUMON_ANIM_INDEX,
+        DMC_GANKOOMON_ANIM_INDEX,
+        DMC_GOKUMON_ANIM_INDEX,
+        DMC_HI_ANDROMON_ANIM_INDEX,
+        DMC_MILLENNIUMON_ANIM_INDEX,
+        DMC_MUGENDRAMON_ANIM_INDEX,
+        DMC_OMEGAMON_ALTER_S_ANIM_INDEX,
+        DMC_RAIDENMON_ANIM_INDEX,
+        DMC_SHIN_MONZAEMON_ANIM_INDEX,
+        DMC_SKULL_MAMMON_ANIM_INDEX
+    };
+    animation::animation_evolution_stage_indices_t get_dmc_evolution_stage_indices(animation::animation_dm_evolution_stage_t stage) {
+        switch (stage) {
+            case animation::animation_dm_evolution_stage_t::BabyI:
+                return { dmc_evol_stage_babyi_indices, LEN_ARRAY(dmc_evol_stage_babyi_indices) };
+            case animation::animation_dm_evolution_stage_t::BabyII:
+                return { dmc_evol_stage_babyii_indices, LEN_ARRAY(dmc_evol_stage_babyii_indices) };
+            case animation::animation_dm_evolution_stage_t::Child:
+                return { dmc_evol_stage_child_indices, LEN_ARRAY(dmc_evol_stage_child_indices) };
+            case animation::animation_dm_evolution_stage_t::Adult:
+                return { dmc_evol_stage_adult_indices, LEN_ARRAY(dmc_evol_stage_adult_indices) };
+            case animation::animation_dm_evolution_stage_t::Perfect:
+                return { dmc_evol_stage_perfect_indices, LEN_ARRAY(dmc_evol_stage_perfect_indices) };
+            case animation::animation_dm_evolution_stage_t::Ultimate:
+                return { dmc_evol_stage_ultimate_indices, LEN_ARRAY(dmc_evol_stage_ultimate_indices) };
+            default:
+                break;
+        }
+        return {};
     }
 }
 

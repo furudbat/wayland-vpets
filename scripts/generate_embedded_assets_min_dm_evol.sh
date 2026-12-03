@@ -204,14 +204,14 @@ done
     echo "namespace bongocat::assets {"
     cat <<'EOF'
       struct compact_evolution_conditions_t {
-          int32_t next_evolution_time_sec{-1};
-          int8_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};
+          int32_t min_lvl{-1};
       };
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
           animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
-          uint8_t num_animation_indices{0};
-          int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          size_t num_animation_indices{0};
+          size_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
       };
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
