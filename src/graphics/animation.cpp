@@ -7113,13 +7113,106 @@ void trigger_reload_animation(animation_context_t& animation_ctx) {
   }
 }
 
-BONGOCAT_NODISCARD static int rand_animation_index(animation_thread_context_t& ctx, const config::config_t& config) {
+BONGOCAT_NODISCARD static animation_evolution_stage_indices_t
+get_evolution_stage_indices([[maybe_unused]] config::config_animation_sprite_sheet_layout_t layout,
+                            [[maybe_unused]] config::config_animation_dm_set_t dm_set,
+                            [[maybe_unused]] config::config_animation_custom_set_t custom_set,
+                            [[maybe_unused]] const animation_evolution_stage_t& stage) {
+#ifdef FEATURE_EVOLUTION
+  switch (stage.type) {
+  case animation_evolution_stage_t::type_t::None:
+    break;
+  case animation_evolution_stage_t::type_t::Dm:
+    if (layout != config::config_animation_sprite_sheet_layout_t::Dm) {
+      break;
+    }
+    switch (dm_set) {
+    case config::config_animation_dm_set_t::None:
+      break;
+    case config::config_animation_dm_set_t::min_dm:
+#  ifdef FEATURE_MIN_DM_EMBEDDED_ASSETS
+      return assets::get_min_dm_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::dm:
+#  ifdef FEATURE_DM_EMBEDDED_ASSETS
+      return assets::get_dm_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::dm20:
+#  ifdef FEATURE_DM20_EMBEDDED_ASSETS
+      return assets::get_dm20_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::dmx:
+#  ifdef FEATURE_DMX_EMBEDDED_ASSETS
+      return assets::get_dmx_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::pen:
+#  ifdef FEATURE_PEN_EMBEDDED_ASSETS
+      return assets::get_pen_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::pen20:
+#  ifdef FEATURE_PEN20_EMBEDDED_ASSETS
+      return assets::get_pen20_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::dmc:
+#  ifdef FEATURE_DMC_EMBEDDED_ASSETS
+      return assets::get_dmc_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    case config::config_animation_dm_set_t::dmall:
+#  ifdef FEATURE_DMALL_EMBEDDED_ASSETS
+      return assets::get_dmall_evolution_stage_indices(stage.level);
+#  endif
+      break;
+    }
+    break;
+  case animation_evolution_stage_t::type_t::Pkmn:
+    if (layout == config::config_animation_sprite_sheet_layout_t::Pkmn) {
+#  ifdef FEATURE_PKMN_EMBEDDED_ASSETS
+      return assets::get_pkmn_evolution_stage_indices(stage.stage);
+#  endif
+    } else if (layout == config::config_animation_sprite_sheet_layout_t::Custom &&
+               custom_set == config::config_animation_custom_set_t::pmd) {
+#  ifdef FEATURE_PMD_EMBEDDED_ASSETS
+      return assets::get_pmd_evolution_stage_indices(stage.stage);
+#  endif
+    }
+    break;
+  }
+#endif
+  return {};
+}
+
+BONGOCAT_NODISCARD static int32_t rand_animation_index(animation_thread_context_t& ctx,
+                                                       const config::config_t& config) {
   using namespace assets;
   assert(ctx._local_copy_config);
   assert(ctx.shm);
   platform::random_xoshiro128& rng = ctx._rng;
 
-  if (config.randomize_index >= 1) {
+  if constexpr (features::EnableEvolution) {
+    assert(ctx.shm);
+    if (config.randomize_index && config.random_stage.type != animation_evolution_stage_t::type_t::None) {
+      const auto stage_indices = get_evolution_stage_indices(config.animation_sprite_sheet_layout, ctx.shm->anim_dm_set,
+                                                             ctx.shm->anim_custom_set, config.random_stage);
+      if (stage_indices.indices != BONGOCAT_NULLPTR && stage_indices.count > 0) {
+        assert(stage_indices.count <= UINT32_MAX);
+        const size_t i = rng.range(0, static_cast<uint32_t>(stage_indices.count - 1));
+        assert(i < stage_indices.count);
+        assert(stage_indices.indices[i] <= INT32_MAX);
+        return static_cast<int32_t>(stage_indices.indices[i]);
+      }
+      BONGOCAT_LOG_WARNING("No sprites found for random_stage '%s', randomize from the whole set",
+                           config::to_string(config.random_stage));
+    }
+  }
+
+  if (config.randomize_index) {
     if constexpr (features::EnableLazyLoadAssets) {
       switch (config.animation_sprite_sheet_layout) {
       case config::config_animation_sprite_sheet_layout_t::None:
@@ -7339,7 +7432,9 @@ update_config_reload_sprite_sheet(animation_thread_context_t& ctx,
     if (current_config._keep_old_animation_index) {
       return anim_index_changed_t::NoChange;
     }
-    if (current_config.randomize_index && current_config.randomize_on_reload) {
+    if (current_config.randomize_index &&
+        (current_config.randomize_on_reload ||
+         current_config.random_stage.type != animation_evolution_stage_t::type_t::None)) {
       return anim_index_changed_t::Randomize;
     }
     if (anim_shm._old_anim_index_from_config != current_config.animation_index) {

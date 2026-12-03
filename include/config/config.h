@@ -4,6 +4,7 @@
 #include "core/bongocat.h"
 #include "embedded_assets/assets.h"
 #include "embedded_assets/custom/custom_sprite.h"
+#include "graphics/animation_evolution_stage.h"
 #include "utils/error.h"
 
 #include <cassert>
@@ -110,6 +111,73 @@ BONGOCAT_NODISCARD constexpr const char *to_string(evolution_time_mode_t positio
   }
 }
 
+inline constexpr const char *RANDOM_STAGE_ANY_STR = "Any";
+// dm
+inline constexpr const char *RANDOM_STAGE_DM_EGG_STR = "Egg";
+inline constexpr const char *RANDOM_STAGE_DM_BABY_I_STR = "BabyI";
+inline constexpr const char *RANDOM_STAGE_DM_BABY_II_STR = "BabyII";
+inline constexpr const char *RANDOM_STAGE_DM_CHILD_STR = "Child";
+inline constexpr const char *RANDOM_STAGE_DM_ADULT_STR = "Adult";
+inline constexpr const char *RANDOM_STAGE_DM_PERFECT_STR = "Perfect";
+inline constexpr const char *RANDOM_STAGE_DM_ULTIMATE_STR = "Ultimate";
+inline constexpr const char *RANDOM_STAGE_DM_SUPER_ULTIMATE_STR = "SuperUltimate";
+// pkmn
+inline constexpr const char *RANDOM_STAGE_PKMN_BABY_STR = "Baby";
+inline constexpr const char *RANDOM_STAGE_PKMN_STAGE_I_STR = "StageI";
+inline constexpr const char *RANDOM_STAGE_PKMN_STAGE_II_STR = "StageII";
+inline constexpr const char *RANDOM_STAGE_PKMN_STAGE_III_STR = "StageIII";
+inline constexpr const char *RANDOM_STAGE_PKMN_MEGA_STR = "Mega";
+inline constexpr const char *RANDOM_STAGE_PKMN_GMAX_STR = "Gmax";
+BONGOCAT_NODISCARD constexpr const char *to_string(const animation::animation_evolution_stage_t& stage) noexcept {
+  using animation::animation_dm_evolution_stage_t;
+  using animation::animation_pkmn_evolution_stage_t;
+  switch (stage.type) {
+  case animation::animation_evolution_stage_t::type_t::None:
+    return RANDOM_STAGE_ANY_STR;
+  case animation::animation_evolution_stage_t::type_t::Dm:
+    switch (stage.level) {
+    case animation_dm_evolution_stage_t::Egg:
+      return RANDOM_STAGE_DM_EGG_STR;
+    case animation_dm_evolution_stage_t::BabyI:
+      return RANDOM_STAGE_DM_BABY_I_STR;
+    case animation_dm_evolution_stage_t::BabyII:
+      return RANDOM_STAGE_DM_BABY_II_STR;
+    case animation_dm_evolution_stage_t::Child:
+      return RANDOM_STAGE_DM_CHILD_STR;
+    case animation_dm_evolution_stage_t::Adult:
+      return RANDOM_STAGE_DM_ADULT_STR;
+    case animation_dm_evolution_stage_t::Perfect:
+      return RANDOM_STAGE_DM_PERFECT_STR;
+    case animation_dm_evolution_stage_t::Ultimate:
+      return RANDOM_STAGE_DM_ULTIMATE_STR;
+    case animation_dm_evolution_stage_t::SuperUltimate:
+      return RANDOM_STAGE_DM_SUPER_ULTIMATE_STR;
+    case animation_dm_evolution_stage_t::Unknown:
+      break;
+    }
+    break;
+  case animation::animation_evolution_stage_t::type_t::Pkmn:
+    switch (stage.stage) {
+    case animation_pkmn_evolution_stage_t::Baby:
+      return RANDOM_STAGE_PKMN_BABY_STR;
+    case animation_pkmn_evolution_stage_t::StageI:
+      return RANDOM_STAGE_PKMN_STAGE_I_STR;
+    case animation_pkmn_evolution_stage_t::StageII:
+      return RANDOM_STAGE_PKMN_STAGE_II_STR;
+    case animation_pkmn_evolution_stage_t::StageIII:
+      return RANDOM_STAGE_PKMN_STAGE_III_STR;
+    case animation_pkmn_evolution_stage_t::Mega:
+      return RANDOM_STAGE_PKMN_MEGA_STR;
+    case animation_pkmn_evolution_stage_t::Gmax:
+      return RANDOM_STAGE_PKMN_GMAX_STR;
+    case animation_pkmn_evolution_stage_t::Unknown:
+      break;
+    }
+    break;
+  }
+  return "unknown";
+}
+
 // =============================================================================
 // CONFIGURATION FUNCTIONS
 // =============================================================================
@@ -198,6 +266,7 @@ struct config_t {
   int32_t input_fps{0};
   bool randomize_index{false};
   bool randomize_on_reload{false};
+  animation::animation_evolution_stage_t random_stage{};
 
   int32_t update_rate_ms{0};
   double cpu_threshold{0};
@@ -371,6 +440,9 @@ enum class config_parsing_error_t : uint64_t {
 
   // Audio
   InvalidAudioSink = (1uz << 38),
+
+  // Random
+  InvalidRandomStage = (1uz << 39),
 };
 
 // Strict mode WILL abort on these (not ignorable)
