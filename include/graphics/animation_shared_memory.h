@@ -43,6 +43,7 @@ enum class animation_pkmn_evolution_stage_t : int8_t {
   StageII,
   StageIII,
   Mega,
+  Gmax,
 };
 struct animation_evolution_stage_t {
   union {
