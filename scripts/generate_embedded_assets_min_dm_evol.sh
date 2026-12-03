@@ -115,11 +115,30 @@ stage_of() {  # stage_of NAME
     ' "$STAGE_DB_FILE"
 }
 
+# .level (digimon.db.pretty.json) -> animation::animation_dm_evolution_stage_t
+stage_enum() {
+    case "$1" in
+        "Digitama") echo "Egg" ;;
+        "Baby I") echo "BabyI" ;;
+        "Baby II") echo "BabyII" ;;
+        "Child") echo "Child" ;;
+        "Adult") echo "Adult" ;;
+        "Perfect") echo "Perfect" ;;
+        "Ultimate") echo "Ultimate" ;;
+        "Super Ultimate") echo "SuperUltimate" ;;
+        *) echo "Unknown" ;;
+    esac
+}
+STAGE_ENUMS=(Egg BabyI BabyII Child Adult Perfect Ultimate SuperUltimate Unknown)
+declare -A STAGE_INDICES=()  # stage enum -> "MIN_DM_<NAME>_ANIM_INDEX, ..."
+
 # === Table, ordered by anim index ===
 TABLE=""
 for ((i = 0; i < ANIM_COUNT; i++)); do
     name="${NAME_AT[$i]}"
     STAGE=$(stage_of "$name")
+    STAGE_ENUM=$(stage_enum "$STAGE")
+    STAGE_INDICES["$STAGE_ENUM"]+="${MACRO_OF[$name]}, "
     EVO_TIME=-1
     if [[ -z "$STAGE" ]]; then
         echo "⚠️  WARNING: Digimon '$name' was not found in $STAGE_DB_FILE!" >&2
@@ -164,6 +183,7 @@ for ((i = 0; i < ANIM_COUNT; i++)); do
     TABLE+="        {\n"
     TABLE+="            // Stage: ${STAGE}\n"
     TABLE+="            .conditions = { .next_evolution_time_sec = ${EVO_TIME} },\n"
+    TABLE+="            .stage = animation::animation_dm_evolution_stage_t::${STAGE_ENUM},\n"
     TABLE+="            .num_animation_indices = ${#animation_indices[@]},\n"
     TABLE+="            .animation_indices = {\n"
     TABLE+="                ${INDICES_STR}\n"
@@ -189,6 +209,7 @@ done
       };
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
+          animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
           uint8_t num_animation_indices{0};
           int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
       };
@@ -196,6 +217,7 @@ done
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
+          ret.current_stage = data.stage;
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -211,6 +233,28 @@ EOF
     echo "        using namespace assets;"
     echo "        assert(index < ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);"
     echo "        return expand_evolution_data(${ASSETS_PREFIX_LOWER}_evol_data_table[index]);"
+    echo "    }"
+    echo ""
+    # === Per-stage index tables ===
+    STAGE_CASES=""
+    for STAGE_ENUM in "${STAGE_ENUMS[@]}"; do
+        STAGE_LIST="${STAGE_INDICES[$STAGE_ENUM]:-}"
+        [[ -z "$STAGE_LIST" ]] && continue
+        STAGE_LIST="${STAGE_LIST%, }"
+        STAGE_TABLE_NAME="${ASSETS_PREFIX_LOWER}_evol_stage_$(echo "$STAGE_ENUM" | tr '[:upper:]' '[:lower:]')_indices"
+        echo "    static constexpr size_t ${STAGE_TABLE_NAME}[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {"
+        echo "        ${STAGE_LIST//, /,$'\n'        }"
+        echo "    };"
+        STAGE_CASES+="            case animation::animation_dm_evolution_stage_t::${STAGE_ENUM}:\n"
+        STAGE_CASES+="                return { ${STAGE_TABLE_NAME}, LEN_ARRAY(${STAGE_TABLE_NAME}) };\n"
+    done
+    echo "    animation::animation_evolution_stage_indices_t get_${ASSETS_PREFIX_LOWER}_evolution_stage_indices(animation::animation_dm_evolution_stage_t stage) {"
+    echo "        switch (stage) {"
+    echo -en "$STAGE_CASES"
+    echo "            default:"
+    echo "                break;"
+    echo "        }"
+    echo "        return {};"
     echo "    }"
     echo "}"
 } > "$CPP_SOURCE_GET_EVOL_OUT"
