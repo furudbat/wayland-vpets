@@ -61,6 +61,7 @@ enable_debug=0
 | `monitor`                    | Monitor name                                                       | Auto-detect   | Which monitor to display on (e.g., "eDP-1", "HDMI-A-1") (alias: `output_name`)            |
 | `random`                     | 0 or 1                                                             | 0             | Randomize `animation_index` (`animation_name` needs to be set as base sprite sheet set)   |
 | `random_on_reload`           | 0 or 1                                                             | 0             | Randomize `animation_index` when reloading config (`random` needs to be `1`)              |
+| `random_stage`               | "Any", dm: "BabyI"..."Ultimate", pkmn: "Baby"..."StageIII"              | "Any"         | Only randomize sprites of this stage (`random` needs to be `1`; empty, 0 or "Any" = off)     |
 | `update_rate`                | 0–3600000                                                          | 0             | Check (CPU) states rate (0 = disabled) (in milliseconds)                                  |
 | `cpu_threshold`              | 0–100                                                              | 0             | Threshold of CPU usage for triggering work animation (0 = disabled)                       |
 | `cpu_running_factor`         | 0.0–50.0                                                           | 0             | Speed up factor for 100% CPU, it's linear so the animation slowly speed up (0 = disabled) |

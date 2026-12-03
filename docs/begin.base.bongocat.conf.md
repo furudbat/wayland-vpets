@@ -116,6 +116,9 @@ _Requires a build with the audio module (PipeWire + FFTW); see `ENABLE_AUDIO_MOD
 
 - **random**: Random animation index (0 = off, 1 = on).
 - **random_on_reload**: Randomize animation index on config reload (0 = off, 1 = on).
+- **random_stage**: Only randomize sprites of this evolution stage (needs random=1; 0, empty or "Any" = off).
+  dm sets: BabyI, BabyII, Child, Adult, Perfect, Ultimate, SuperUltimate
+  pkmn sets (pkmn, pmd): Baby, StageI, StageII, StageIII
 
 ## SLEEP
 

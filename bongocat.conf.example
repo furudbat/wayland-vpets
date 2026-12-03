@@ -69,10 +69,14 @@ invert_color=0
 # enable_antialiasing: Smooth scaling (bilinear), recommended off for pixel sprites
 enable_antialiasing=1
 
-# random: Pick a random sprite from the set of animation_name (dm, pkmn, ms_agent, ...) on start
+# random: Enable Randomizer; Pick a random sprite from the set of animation_name (dm, pkmn, ms_agent, ...) on start
 random=0
 # random_on_reload: Pick a new random sprite on config reload (needs random=1)
 random_on_reload=1
+# random_stage: Pick a sprite based on the animation set's stage (Any, BabyI, BabyII, StageI, ...) (needs random=1)
+#   dm:   Any, BabyI, BabyII, Child, Adult, Perfect, Ultimate, SuperUltimate
+#   pkmn: Any, Baby, StageI, StageII, StageIII
+#random_stage=
 
 
 ## ANIMATION

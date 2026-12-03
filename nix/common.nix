@@ -56,6 +56,7 @@ let
     animationIndex = [ "animation_index" types.ints.unsigned "Pet index inside the selected set (alternative to animationName)." ];
     random = [ "random" types.bool "Pick a random pet on start." ];
     randomOnReload = [ "random_on_reload" types.bool "Pick a new random pet on config reload." ];
+    randomStage = [ "random_stage" (types.enum [ "Any" "BabyI" "BabyII" "Child" "Adult" "Perfect" "Ultimate" "SuperUltimate" "Baby" "StageI" "StageII" "StageIII" ]) "Only pick random pets of this evolution stage (needs random)." ];
     evolution = [ "evolution" (types.enum [ "none" "normal" "program" "uptime" ]) "Evolution mode for V-Pets." ];
     evolutionSpeedFactor = [ "evolution_speed_factor" (types.numbers.between 0 5000) "Speed factor for evolution." ];
 

@@ -310,7 +310,7 @@ echo >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "/// @NOTE: Generated evolution data $ASSETS_PREFIX" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "namespace bongocat::assets {" >> "$CPP_SOURCE_GET_EVOL_OUT"
-# compact storage with the same field names as animation::animation_evolution_data_t (80 B -> 40 B per sprite),
+# compact storage with the same field names as animation::animation_evolution_data_t,
 # out-of-range values are a narrowing error at compile time
 cat >> "$CPP_SOURCE_GET_EVOL_OUT" <<'EOF'
       struct compact_evolution_conditions_t {
