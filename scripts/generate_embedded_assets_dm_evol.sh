@@ -1,5 +1,21 @@
 #!/bin/bash
 
+# .level (digimon.db.pretty.json) -> animation::animation_dm_evolution_stage_t
+get_stage_enum() {
+    case "$1" in
+        "Digitama") echo "Egg" ;;
+        "Baby I") echo "BabyI" ;;
+        "Baby II") echo "BabyII" ;;
+        "Child") echo "Child" ;;
+        "Adult") echo "Adult" ;;
+        "Perfect") echo "Perfect" ;;
+        "Ultimate") echo "Ultimate" ;;
+        "Super Ultimate") echo "SuperUltimate" ;;
+        *) echo "Unknown" ;;
+    esac
+}
+STAGE_ENUMS=(Egg BabyI BabyII Child Adult Perfect Ultimate SuperUltimate Unknown)
+
 # === Usage Check ===
 if [[ $# -lt 3 ]]; then
     echo "Usage: $0 <input-dir> <og-input-dir> <output-source>"
@@ -117,6 +133,7 @@ done
 INDEX=$START_INDEX
 
 CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT=""
+declare -A STAGE_INDICES
 
 # === Process all PNGs ===
 for FILE in "$INPUT_DIR"/*.png; do
@@ -172,6 +189,9 @@ for FILE in "$INPUT_DIR"/*.png; do
          select(.id == $id or .name == $name or (.altNames? and any(.altNames[]; . == $name)))
       ) | .level
     ' assets/digimon.db.pretty.json)
+
+    STAGE_ENUM=$(get_stage_enum "$STAGE")
+    STAGE_INDICES["$STAGE_ENUM"]+="${MACRO_PREFIX}_ANIM_INDEX, "
 
     EVO_TIME=-1
     if [ -z "$STAGE" ] || [ "$STAGE" == "null" ]; then
@@ -289,6 +309,7 @@ for FILE in "$INPUT_DIR"/*.png; do
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}        {\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            // Stage: ${STAGE}\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .conditions = { .next_evolution_time_sec = ${EVO_TIME} },\n"
+    CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .stage = animation::animation_dm_evolution_stage_t::${STAGE_ENUM},\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .num_animation_indices = ${num_animation_indices},\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .animation_indices = {\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}                ${ANIMATION_INDICES_STR}\n"
@@ -312,18 +333,23 @@ echo >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "namespace bongocat::assets {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 cat >> "$CPP_SOURCE_GET_EVOL_OUT" <<'EOF'
       struct compact_evolution_conditions_t {
-          int32_t next_evolution_time_sec{-1};
-          int8_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
-          uint8_t num_animation_indices{0};
-          int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          animation::animation_dm_evolution_stage_t stage{animation::animation_dm_evolution_stage_t::Unknown};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
+          ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -334,6 +360,7 @@ EOF
 echo "    static constexpr compact_evolution_data_t ${ASSETS_PREFIX_LOWER}_evol_data_table[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo -e "${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "    static_assert(${ASSETS_PREFIX_UPPER}_ANIM_COUNT < UINT16_MAX, \"anim index does not fit in compact uint16_t\");" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    animation::animation_evolution_data_t ${GET_EVOL_DATA_FUNC_NAME}(size_t index) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        using namespace assets;" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        assert(LEN_ARRAY(${ASSETS_PREFIX_LOWER}_evol_data_table) == ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURCE_GET_EVOL_OUT"
@@ -341,6 +368,31 @@ echo "        assert(index < ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURC
 echo "        auto result = expand_evolution_data(${ASSETS_PREFIX_LOWER}_evol_data_table[index]);" >> "$CPP_SOURCE_GET_EVOL_OUT"
 #echo "        platform::details::asset_unload(${ASSETS_PREFIX_LOWER}_evol_data_table, sizeof(animation::animation_evolution_data_t)*${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        return result;" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo '    }' >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo >> "$CPP_SOURCE_GET_EVOL_OUT"
+
+# === Per-stage index tables ===
+GET_EVOL_STAGE_INDICES_FUNC_NAME="get_${ASSETS_PREFIX_LOWER}_evolution_stage_indices"
+CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT=""
+for STAGE_ENUM in "${STAGE_ENUMS[@]}"; do
+    STAGE_LIST="${STAGE_INDICES[$STAGE_ENUM]}"
+    [ -z "$STAGE_LIST" ] && continue
+    STAGE_LIST="${STAGE_LIST%, }"
+    STAGE_ENUM_LOWER=$(echo "$STAGE_ENUM" | tr '[:upper:]' '[:lower:]')
+    STAGE_TABLE_NAME="${ASSETS_PREFIX_LOWER}_evol_stage_${STAGE_ENUM_LOWER}_indices"
+    echo "    static constexpr animation::animation_evolution_stage_indices_type_t ${STAGE_TABLE_NAME}[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    echo "        ${STAGE_LIST//, /,$'\n'        }" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT="${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}            case animation::animation_dm_evolution_stage_t::${STAGE_ENUM}:\n"
+    CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT="${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}                return { ${STAGE_TABLE_NAME}, LEN_ARRAY(${STAGE_TABLE_NAME}) };\n"
+done
+echo "    animation::animation_evolution_stage_indices_t ${GET_EVOL_STAGE_INDICES_FUNC_NAME}(animation::animation_dm_evolution_stage_t stage) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        switch (stage) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo -ne "${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "            default:" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "                break;" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        }" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        return {};" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo '    }' >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo '}' >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo >> "$CPP_SOURCE_GET_EVOL_OUT"

@@ -7,18 +7,23 @@
 
 namespace bongocat::assets {
       struct compact_evolution_conditions_t {
-          int32_t next_evolution_time_sec{-1};
-          int8_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
-          uint8_t num_animation_indices{0};
-          int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          animation::animation_pkmn_evolution_stage_t stage{animation::animation_pkmn_evolution_stage_t::Unknown};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
+          ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -28,8 +33,9 @@ namespace bongocat::assets {
     static constexpr compact_evolution_data_t pkmn_evol_data_table[] ASSETS_PKMN_EVOL_DATA_SECTION = {
         // Name: Bulbasaur
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_IVYSAUR_ANIM_INDEX
@@ -37,8 +43,9 @@ namespace bongocat::assets {
         },
         // Name: Ivysaur
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VENUSAUR_ANIM_INDEX
@@ -46,8 +53,9 @@ namespace bongocat::assets {
         },
         // Name: Venusaur
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -55,8 +63,9 @@ namespace bongocat::assets {
         },
         // Name: Charmander
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHARMELEON_ANIM_INDEX
@@ -64,8 +73,9 @@ namespace bongocat::assets {
         },
         // Name: Charmeleon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHARIZARD_ANIM_INDEX
@@ -73,8 +83,9 @@ namespace bongocat::assets {
         },
         // Name: Charizard
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -82,8 +93,9 @@ namespace bongocat::assets {
         },
         // Name: Squirtle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WARTORTLE_ANIM_INDEX
@@ -91,8 +103,9 @@ namespace bongocat::assets {
         },
         // Name: Wartortle
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BLASTOISE_ANIM_INDEX
@@ -100,8 +113,9 @@ namespace bongocat::assets {
         },
         // Name: Blastoise
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -109,8 +123,9 @@ namespace bongocat::assets {
         },
         // Name: Caterpie
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 7 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_METAPOD_ANIM_INDEX
@@ -118,8 +133,9 @@ namespace bongocat::assets {
         },
         // Name: Metapod
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 10 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BUTTERFREE_ANIM_INDEX
@@ -127,8 +143,9 @@ namespace bongocat::assets {
         },
         // Name: Butterfree
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -136,8 +153,9 @@ namespace bongocat::assets {
         },
         // Name: Weedle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 7 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KAKUNA_ANIM_INDEX
@@ -145,8 +163,9 @@ namespace bongocat::assets {
         },
         // Name: Kakuna
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 10 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BEEDRILL_ANIM_INDEX
@@ -154,8 +173,9 @@ namespace bongocat::assets {
         },
         // Name: Beedrill
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -163,8 +183,9 @@ namespace bongocat::assets {
         },
         // Name: Pidgey
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PIDGEOTTO_ANIM_INDEX
@@ -172,8 +193,9 @@ namespace bongocat::assets {
         },
         // Name: Pidgeotto
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PIDGEOT_ANIM_INDEX
@@ -181,8 +203,9 @@ namespace bongocat::assets {
         },
         // Name: Pidgeot
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -190,8 +213,9 @@ namespace bongocat::assets {
         },
         // Name: Rattata
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RATICATE_ANIM_INDEX
@@ -199,8 +223,9 @@ namespace bongocat::assets {
         },
         // Name: Raticate
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -208,8 +233,9 @@ namespace bongocat::assets {
         },
         // Name: Spearow
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FEAROW_ANIM_INDEX
@@ -217,8 +243,9 @@ namespace bongocat::assets {
         },
         // Name: Fearow
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -226,8 +253,9 @@ namespace bongocat::assets {
         },
         // Name: Ekans
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ARBOK_ANIM_INDEX
@@ -235,8 +263,9 @@ namespace bongocat::assets {
         },
         // Name: Arbok
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -244,8 +273,9 @@ namespace bongocat::assets {
         },
         // Name: Pikachu
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RAICHU_ANIM_INDEX
@@ -253,8 +283,9 @@ namespace bongocat::assets {
         },
         // Name: Raichu
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -262,8 +293,9 @@ namespace bongocat::assets {
         },
         // Name: Sandshrew
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SANDSLASH_ANIM_INDEX
@@ -271,8 +303,9 @@ namespace bongocat::assets {
         },
         // Name: Sandslash
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -280,8 +313,9 @@ namespace bongocat::assets {
         },
         // Name: Nidoran-f
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NIDORINA_ANIM_INDEX
@@ -289,8 +323,9 @@ namespace bongocat::assets {
         },
         // Name: Nidorina
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NIDOQUEEN_ANIM_INDEX
@@ -298,8 +333,9 @@ namespace bongocat::assets {
         },
         // Name: Nidoqueen
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -307,8 +343,9 @@ namespace bongocat::assets {
         },
         // Name: Nidoran-m
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NIDORINO_ANIM_INDEX
@@ -316,8 +353,9 @@ namespace bongocat::assets {
         },
         // Name: Nidorino
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NIDOKING_ANIM_INDEX
@@ -325,8 +363,9 @@ namespace bongocat::assets {
         },
         // Name: Nidoking
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -334,8 +373,9 @@ namespace bongocat::assets {
         },
         // Name: Clefairy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CLEFABLE_ANIM_INDEX
@@ -343,8 +383,9 @@ namespace bongocat::assets {
         },
         // Name: Clefable
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -352,8 +393,9 @@ namespace bongocat::assets {
         },
         // Name: Vulpix
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NINETALES_ANIM_INDEX
@@ -361,8 +403,9 @@ namespace bongocat::assets {
         },
         // Name: Ninetales
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -370,8 +413,9 @@ namespace bongocat::assets {
         },
         // Name: Jigglypuff
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WIGGLYTUFF_ANIM_INDEX
@@ -379,8 +423,9 @@ namespace bongocat::assets {
         },
         // Name: Wigglytuff
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -388,8 +433,9 @@ namespace bongocat::assets {
         },
         // Name: Zubat
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOLBAT_ANIM_INDEX
@@ -397,8 +443,9 @@ namespace bongocat::assets {
         },
         // Name: Golbat
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CROBAT_ANIM_INDEX
@@ -406,8 +453,9 @@ namespace bongocat::assets {
         },
         // Name: Oddish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 21 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GLOOM_ANIM_INDEX
@@ -415,8 +463,9 @@ namespace bongocat::assets {
         },
         // Name: Gloom
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_VILEPLUME_ANIM_INDEX ,PKMN_BELLOSSOM_ANIM_INDEX
@@ -424,8 +473,9 @@ namespace bongocat::assets {
         },
         // Name: Vileplume
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -433,8 +483,9 @@ namespace bongocat::assets {
         },
         // Name: Paras
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PARASECT_ANIM_INDEX
@@ -442,8 +493,9 @@ namespace bongocat::assets {
         },
         // Name: Parasect
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -451,8 +503,9 @@ namespace bongocat::assets {
         },
         // Name: Venonat
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 31 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VENOMOTH_ANIM_INDEX
@@ -460,8 +513,9 @@ namespace bongocat::assets {
         },
         // Name: Venomoth
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -469,8 +523,9 @@ namespace bongocat::assets {
         },
         // Name: Diglett
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 26 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DUGTRIO_ANIM_INDEX
@@ -478,8 +533,9 @@ namespace bongocat::assets {
         },
         // Name: Dugtrio
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -487,8 +543,9 @@ namespace bongocat::assets {
         },
         // Name: Meowth
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PERSIAN_ANIM_INDEX
@@ -496,8 +553,9 @@ namespace bongocat::assets {
         },
         // Name: Persian
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -505,8 +563,9 @@ namespace bongocat::assets {
         },
         // Name: Psyduck
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 33 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOLDUCK_ANIM_INDEX
@@ -514,8 +573,9 @@ namespace bongocat::assets {
         },
         // Name: Golduck
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -523,8 +583,9 @@ namespace bongocat::assets {
         },
         // Name: Mankey
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PRIMEAPE_ANIM_INDEX
@@ -532,8 +593,9 @@ namespace bongocat::assets {
         },
         // Name: Primeape
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -541,8 +603,9 @@ namespace bongocat::assets {
         },
         // Name: Growlithe
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ARCANINE_ANIM_INDEX
@@ -550,8 +613,9 @@ namespace bongocat::assets {
         },
         // Name: Arcanine
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -559,8 +623,9 @@ namespace bongocat::assets {
         },
         // Name: Poliwag
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_POLIWHIRL_ANIM_INDEX
@@ -568,8 +633,9 @@ namespace bongocat::assets {
         },
         // Name: Poliwhirl
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_POLIWRATH_ANIM_INDEX ,PKMN_POLITOED_ANIM_INDEX
@@ -577,8 +643,9 @@ namespace bongocat::assets {
         },
         // Name: Poliwrath
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -586,8 +653,9 @@ namespace bongocat::assets {
         },
         // Name: Abra
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KADABRA_ANIM_INDEX
@@ -595,8 +663,9 @@ namespace bongocat::assets {
         },
         // Name: Kadabra
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ALAKAZAM_ANIM_INDEX
@@ -604,8 +673,9 @@ namespace bongocat::assets {
         },
         // Name: Alakazam
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -613,8 +683,9 @@ namespace bongocat::assets {
         },
         // Name: Machop
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MACHOKE_ANIM_INDEX
@@ -622,8 +693,9 @@ namespace bongocat::assets {
         },
         // Name: Machoke
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MACHAMP_ANIM_INDEX
@@ -631,8 +703,9 @@ namespace bongocat::assets {
         },
         // Name: Machamp
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -640,8 +713,9 @@ namespace bongocat::assets {
         },
         // Name: Bellsprout
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 21 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WEEPINBELL_ANIM_INDEX
@@ -649,8 +723,9 @@ namespace bongocat::assets {
         },
         // Name: Weepinbell
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VICTREEBEL_ANIM_INDEX
@@ -658,8 +733,9 @@ namespace bongocat::assets {
         },
         // Name: Victreebel
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -667,8 +743,9 @@ namespace bongocat::assets {
         },
         // Name: Tentacool
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TENTACRUEL_ANIM_INDEX
@@ -676,8 +753,9 @@ namespace bongocat::assets {
         },
         // Name: Tentacruel
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -685,8 +763,9 @@ namespace bongocat::assets {
         },
         // Name: Geodude
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GRAVELER_ANIM_INDEX
@@ -694,8 +773,9 @@ namespace bongocat::assets {
         },
         // Name: Graveler
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOLEM_ANIM_INDEX
@@ -703,8 +783,9 @@ namespace bongocat::assets {
         },
         // Name: Golem
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -712,8 +793,9 @@ namespace bongocat::assets {
         },
         // Name: Ponyta
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RAPIDASH_ANIM_INDEX
@@ -721,8 +803,9 @@ namespace bongocat::assets {
         },
         // Name: Rapidash
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -730,8 +813,9 @@ namespace bongocat::assets {
         },
         // Name: Slowpoke
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_SLOWBRO_ANIM_INDEX ,PKMN_SLOWKING_ANIM_INDEX
@@ -739,8 +823,9 @@ namespace bongocat::assets {
         },
         // Name: Slowbro
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -748,8 +833,9 @@ namespace bongocat::assets {
         },
         // Name: Magnemite
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAGNETON_ANIM_INDEX
@@ -757,8 +843,9 @@ namespace bongocat::assets {
         },
         // Name: Magneton
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAGNEZONE_ANIM_INDEX
@@ -766,8 +853,9 @@ namespace bongocat::assets {
         },
         // Name: Farfetchd
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -775,8 +863,9 @@ namespace bongocat::assets {
         },
         // Name: Doduo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 31 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DODRIO_ANIM_INDEX
@@ -784,8 +873,9 @@ namespace bongocat::assets {
         },
         // Name: Dodrio
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -793,8 +883,9 @@ namespace bongocat::assets {
         },
         // Name: Seel
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DEWGONG_ANIM_INDEX
@@ -802,8 +893,9 @@ namespace bongocat::assets {
         },
         // Name: Dewgong
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -811,8 +903,9 @@ namespace bongocat::assets {
         },
         // Name: Grimer
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MUK_ANIM_INDEX
@@ -820,8 +913,9 @@ namespace bongocat::assets {
         },
         // Name: Muk
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -829,8 +923,9 @@ namespace bongocat::assets {
         },
         // Name: Shellder
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CLOYSTER_ANIM_INDEX
@@ -838,8 +933,9 @@ namespace bongocat::assets {
         },
         // Name: Cloyster
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -847,8 +943,9 @@ namespace bongocat::assets {
         },
         // Name: Gastly
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HAUNTER_ANIM_INDEX
@@ -856,8 +953,9 @@ namespace bongocat::assets {
         },
         // Name: Haunter
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GENGAR_ANIM_INDEX
@@ -865,8 +963,9 @@ namespace bongocat::assets {
         },
         // Name: Gengar
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -874,8 +973,9 @@ namespace bongocat::assets {
         },
         // Name: Onix
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_STEELIX_ANIM_INDEX
@@ -883,8 +983,9 @@ namespace bongocat::assets {
         },
         // Name: Drowzee
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 26 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HYPNO_ANIM_INDEX
@@ -892,8 +993,9 @@ namespace bongocat::assets {
         },
         // Name: Hypno
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -901,8 +1003,9 @@ namespace bongocat::assets {
         },
         // Name: Krabby
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KINGLER_ANIM_INDEX
@@ -910,8 +1013,9 @@ namespace bongocat::assets {
         },
         // Name: Kingler
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -919,8 +1023,9 @@ namespace bongocat::assets {
         },
         // Name: Voltorb
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ELECTRODE_ANIM_INDEX
@@ -928,8 +1033,9 @@ namespace bongocat::assets {
         },
         // Name: Electrode
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -937,8 +1043,9 @@ namespace bongocat::assets {
         },
         // Name: Exeggcute
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EXEGGUTOR_ANIM_INDEX
@@ -946,8 +1053,9 @@ namespace bongocat::assets {
         },
         // Name: Exeggutor
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -955,8 +1063,9 @@ namespace bongocat::assets {
         },
         // Name: Cubone
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAROWAK_ANIM_INDEX
@@ -964,8 +1073,9 @@ namespace bongocat::assets {
         },
         // Name: Marowak
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -973,8 +1083,9 @@ namespace bongocat::assets {
         },
         // Name: Hitmonlee
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -982,8 +1093,9 @@ namespace bongocat::assets {
         },
         // Name: Hitmonchan
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -991,8 +1103,9 @@ namespace bongocat::assets {
         },
         // Name: Lickitung
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LICKILICKY_ANIM_INDEX
@@ -1000,8 +1113,9 @@ namespace bongocat::assets {
         },
         // Name: Koffing
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WEEZING_ANIM_INDEX
@@ -1009,8 +1123,9 @@ namespace bongocat::assets {
         },
         // Name: Weezing
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1018,8 +1133,9 @@ namespace bongocat::assets {
         },
         // Name: Rhyhorn
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 42 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RHYDON_ANIM_INDEX
@@ -1027,8 +1143,9 @@ namespace bongocat::assets {
         },
         // Name: Rhydon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RHYPERIOR_ANIM_INDEX
@@ -1036,8 +1153,9 @@ namespace bongocat::assets {
         },
         // Name: Chansey
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BLISSEY_ANIM_INDEX
@@ -1045,8 +1163,9 @@ namespace bongocat::assets {
         },
         // Name: Tangela
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TANGROWTH_ANIM_INDEX
@@ -1054,8 +1173,9 @@ namespace bongocat::assets {
         },
         // Name: Kangaskhan
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1063,8 +1183,9 @@ namespace bongocat::assets {
         },
         // Name: Horsea
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SEADRA_ANIM_INDEX
@@ -1072,8 +1193,9 @@ namespace bongocat::assets {
         },
         // Name: Seadra
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KINGDRA_ANIM_INDEX
@@ -1081,8 +1203,9 @@ namespace bongocat::assets {
         },
         // Name: Goldeen
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 33 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SEAKING_ANIM_INDEX
@@ -1090,8 +1213,9 @@ namespace bongocat::assets {
         },
         // Name: Seaking
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1099,8 +1223,9 @@ namespace bongocat::assets {
         },
         // Name: Staryu
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_STARMIE_ANIM_INDEX
@@ -1108,8 +1233,9 @@ namespace bongocat::assets {
         },
         // Name: Starmie
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1117,8 +1243,9 @@ namespace bongocat::assets {
         },
         // Name: Mr-mime
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 42 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1126,8 +1253,9 @@ namespace bongocat::assets {
         },
         // Name: Scyther
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SCIZOR_ANIM_INDEX
@@ -1135,8 +1263,9 @@ namespace bongocat::assets {
         },
         // Name: Jynx
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1144,8 +1273,9 @@ namespace bongocat::assets {
         },
         // Name: Electabuzz
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ELECTIVIRE_ANIM_INDEX
@@ -1153,8 +1283,9 @@ namespace bongocat::assets {
         },
         // Name: Magmar
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAGMORTAR_ANIM_INDEX
@@ -1162,8 +1293,9 @@ namespace bongocat::assets {
         },
         // Name: Pinsir
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1171,8 +1303,9 @@ namespace bongocat::assets {
         },
         // Name: Tauros
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1180,8 +1313,9 @@ namespace bongocat::assets {
         },
         // Name: Magikarp
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GYARADOS_ANIM_INDEX
@@ -1189,8 +1323,9 @@ namespace bongocat::assets {
         },
         // Name: Gyarados
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1198,8 +1333,9 @@ namespace bongocat::assets {
         },
         // Name: Lapras
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1207,8 +1343,9 @@ namespace bongocat::assets {
         },
         // Name: Ditto
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1216,8 +1353,9 @@ namespace bongocat::assets {
         },
         // Name: Eevee
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 7,
             .animation_indices = {
                 PKMN_VAPOREON_ANIM_INDEX ,PKMN_JOLTEON_ANIM_INDEX ,PKMN_FLAREON_ANIM_INDEX ,PKMN_ESPEON_ANIM_INDEX ,PKMN_UMBREON_ANIM_INDEX ,PKMN_LEAFEON_ANIM_INDEX ,PKMN_GLACEON_ANIM_INDEX
@@ -1225,8 +1363,9 @@ namespace bongocat::assets {
         },
         // Name: Vaporeon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1234,8 +1373,9 @@ namespace bongocat::assets {
         },
         // Name: Jolteon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1243,8 +1383,9 @@ namespace bongocat::assets {
         },
         // Name: Flareon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1252,8 +1393,9 @@ namespace bongocat::assets {
         },
         // Name: Porygon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PORYGON2_ANIM_INDEX
@@ -1261,8 +1403,9 @@ namespace bongocat::assets {
         },
         // Name: Omanyte
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_OMASTAR_ANIM_INDEX
@@ -1270,8 +1413,9 @@ namespace bongocat::assets {
         },
         // Name: Omastar
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1279,8 +1423,9 @@ namespace bongocat::assets {
         },
         // Name: Kabuto
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KABUTOPS_ANIM_INDEX
@@ -1288,8 +1433,9 @@ namespace bongocat::assets {
         },
         // Name: Kabutops
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1297,8 +1443,9 @@ namespace bongocat::assets {
         },
         // Name: Aerodactyl
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1306,8 +1453,9 @@ namespace bongocat::assets {
         },
         // Name: Snorlax
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1315,8 +1463,9 @@ namespace bongocat::assets {
         },
         // Name: Articuno
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1324,8 +1473,9 @@ namespace bongocat::assets {
         },
         // Name: Zapdos
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1333,8 +1483,9 @@ namespace bongocat::assets {
         },
         // Name: Moltres
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1342,8 +1493,9 @@ namespace bongocat::assets {
         },
         // Name: Dratini
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DRAGONAIR_ANIM_INDEX
@@ -1351,8 +1503,9 @@ namespace bongocat::assets {
         },
         // Name: Dragonair
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 55 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DRAGONITE_ANIM_INDEX
@@ -1360,8 +1513,9 @@ namespace bongocat::assets {
         },
         // Name: Dragonite
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1369,8 +1523,9 @@ namespace bongocat::assets {
         },
         // Name: Mewtwo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1378,8 +1533,9 @@ namespace bongocat::assets {
         },
         // Name: Mew
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1387,8 +1543,9 @@ namespace bongocat::assets {
         },
         // Name: Chikorita
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BAYLEEF_ANIM_INDEX
@@ -1396,8 +1553,9 @@ namespace bongocat::assets {
         },
         // Name: Bayleef
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MEGANIUM_ANIM_INDEX
@@ -1405,8 +1563,9 @@ namespace bongocat::assets {
         },
         // Name: Meganium
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1414,8 +1573,9 @@ namespace bongocat::assets {
         },
         // Name: Cyndaquil
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 14 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_QUILAVA_ANIM_INDEX
@@ -1423,8 +1583,9 @@ namespace bongocat::assets {
         },
         // Name: Quilava
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TYPHLOSION_ANIM_INDEX
@@ -1432,8 +1593,9 @@ namespace bongocat::assets {
         },
         // Name: Typhlosion
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1441,8 +1603,9 @@ namespace bongocat::assets {
         },
         // Name: Totodile
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CROCONAW_ANIM_INDEX
@@ -1450,8 +1613,9 @@ namespace bongocat::assets {
         },
         // Name: Croconaw
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FERALIGATR_ANIM_INDEX
@@ -1459,8 +1623,9 @@ namespace bongocat::assets {
         },
         // Name: Feraligatr
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1468,8 +1633,9 @@ namespace bongocat::assets {
         },
         // Name: Sentret
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 15 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FURRET_ANIM_INDEX
@@ -1477,8 +1643,9 @@ namespace bongocat::assets {
         },
         // Name: Furret
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1486,8 +1653,9 @@ namespace bongocat::assets {
         },
         // Name: Hoothoot
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NOCTOWL_ANIM_INDEX
@@ -1495,8 +1663,9 @@ namespace bongocat::assets {
         },
         // Name: Noctowl
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1504,8 +1673,9 @@ namespace bongocat::assets {
         },
         // Name: Ledyba
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LEDIAN_ANIM_INDEX
@@ -1513,8 +1683,9 @@ namespace bongocat::assets {
         },
         // Name: Ledian
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1522,8 +1693,9 @@ namespace bongocat::assets {
         },
         // Name: Spinarak
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ARIADOS_ANIM_INDEX
@@ -1531,8 +1703,9 @@ namespace bongocat::assets {
         },
         // Name: Ariados
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1540,8 +1713,9 @@ namespace bongocat::assets {
         },
         // Name: Crobat
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1549,8 +1723,9 @@ namespace bongocat::assets {
         },
         // Name: Chinchou
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 27 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LANTURN_ANIM_INDEX
@@ -1558,8 +1733,9 @@ namespace bongocat::assets {
         },
         // Name: Lanturn
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1567,8 +1743,9 @@ namespace bongocat::assets {
         },
         // Name: Pichu
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PIKACHU_ANIM_INDEX
@@ -1576,8 +1753,9 @@ namespace bongocat::assets {
         },
         // Name: Cleffa
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CLEFAIRY_ANIM_INDEX
@@ -1585,8 +1763,9 @@ namespace bongocat::assets {
         },
         // Name: Igglybuff
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_JIGGLYPUFF_ANIM_INDEX
@@ -1594,8 +1773,9 @@ namespace bongocat::assets {
         },
         // Name: Togepi
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TOGETIC_ANIM_INDEX
@@ -1603,8 +1783,9 @@ namespace bongocat::assets {
         },
         // Name: Togetic
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TOGEKISS_ANIM_INDEX
@@ -1612,8 +1793,9 @@ namespace bongocat::assets {
         },
         // Name: Natu
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_XATU_ANIM_INDEX
@@ -1621,8 +1803,9 @@ namespace bongocat::assets {
         },
         // Name: Xatu
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1630,8 +1813,9 @@ namespace bongocat::assets {
         },
         // Name: Mareep
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 15 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FLAAFFY_ANIM_INDEX
@@ -1639,8 +1823,9 @@ namespace bongocat::assets {
         },
         // Name: Flaaffy
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_AMPHAROS_ANIM_INDEX
@@ -1648,8 +1833,9 @@ namespace bongocat::assets {
         },
         // Name: Ampharos
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1657,8 +1843,9 @@ namespace bongocat::assets {
         },
         // Name: Bellossom
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1666,8 +1853,9 @@ namespace bongocat::assets {
         },
         // Name: Marill
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_AZUMARILL_ANIM_INDEX
@@ -1675,8 +1863,9 @@ namespace bongocat::assets {
         },
         // Name: Azumarill
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1684,8 +1873,9 @@ namespace bongocat::assets {
         },
         // Name: Sudowoodo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1693,8 +1883,9 @@ namespace bongocat::assets {
         },
         // Name: Politoed
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1702,8 +1893,9 @@ namespace bongocat::assets {
         },
         // Name: Hoppip
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SKIPLOOM_ANIM_INDEX
@@ -1711,8 +1903,9 @@ namespace bongocat::assets {
         },
         // Name: Skiploom
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 27 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_JUMPLUFF_ANIM_INDEX
@@ -1720,8 +1913,9 @@ namespace bongocat::assets {
         },
         // Name: Jumpluff
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1729,8 +1923,9 @@ namespace bongocat::assets {
         },
         // Name: Aipom
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_AMBIPOM_ANIM_INDEX
@@ -1738,8 +1933,9 @@ namespace bongocat::assets {
         },
         // Name: Sunkern
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SUNFLORA_ANIM_INDEX
@@ -1747,8 +1943,9 @@ namespace bongocat::assets {
         },
         // Name: Sunflora
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1756,8 +1953,9 @@ namespace bongocat::assets {
         },
         // Name: Yanma
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_YANMEGA_ANIM_INDEX
@@ -1765,8 +1963,9 @@ namespace bongocat::assets {
         },
         // Name: Wooper
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_QUAGSIRE_ANIM_INDEX
@@ -1774,8 +1973,9 @@ namespace bongocat::assets {
         },
         // Name: Quagsire
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1783,8 +1983,9 @@ namespace bongocat::assets {
         },
         // Name: Espeon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1792,8 +1993,9 @@ namespace bongocat::assets {
         },
         // Name: Umbreon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1801,8 +2003,9 @@ namespace bongocat::assets {
         },
         // Name: Murkrow
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HONCHKROW_ANIM_INDEX
@@ -1810,8 +2013,9 @@ namespace bongocat::assets {
         },
         // Name: Slowking
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1819,8 +2023,9 @@ namespace bongocat::assets {
         },
         // Name: Misdreavus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MISMAGIUS_ANIM_INDEX
@@ -1828,8 +2033,9 @@ namespace bongocat::assets {
         },
         // Name: Unown
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1837,8 +2043,9 @@ namespace bongocat::assets {
         },
         // Name: Wobbuffet
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1846,8 +2053,9 @@ namespace bongocat::assets {
         },
         // Name: Girafarig
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1855,8 +2063,9 @@ namespace bongocat::assets {
         },
         // Name: Pineco
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 31 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FORRETRESS_ANIM_INDEX
@@ -1864,8 +2073,9 @@ namespace bongocat::assets {
         },
         // Name: Forretress
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1873,8 +2083,9 @@ namespace bongocat::assets {
         },
         // Name: Dunsparce
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1882,8 +2093,9 @@ namespace bongocat::assets {
         },
         // Name: Gligar
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GLISCOR_ANIM_INDEX
@@ -1891,8 +2103,9 @@ namespace bongocat::assets {
         },
         // Name: Steelix
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1900,8 +2113,9 @@ namespace bongocat::assets {
         },
         // Name: Snubbull
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 23 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GRANBULL_ANIM_INDEX
@@ -1909,8 +2123,9 @@ namespace bongocat::assets {
         },
         // Name: Granbull
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1918,8 +2133,9 @@ namespace bongocat::assets {
         },
         // Name: Qwilfish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1927,8 +2143,9 @@ namespace bongocat::assets {
         },
         // Name: Scizor
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1936,8 +2153,9 @@ namespace bongocat::assets {
         },
         // Name: Shuckle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1945,8 +2163,9 @@ namespace bongocat::assets {
         },
         // Name: Heracross
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1954,8 +2173,9 @@ namespace bongocat::assets {
         },
         // Name: Sneasel
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WEAVILE_ANIM_INDEX
@@ -1963,8 +2183,9 @@ namespace bongocat::assets {
         },
         // Name: Teddiursa
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_URSARING_ANIM_INDEX
@@ -1972,8 +2193,9 @@ namespace bongocat::assets {
         },
         // Name: Ursaring
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1981,8 +2203,9 @@ namespace bongocat::assets {
         },
         // Name: Slugma
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAGCARGO_ANIM_INDEX
@@ -1990,8 +2213,9 @@ namespace bongocat::assets {
         },
         // Name: Magcargo
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -1999,8 +2223,9 @@ namespace bongocat::assets {
         },
         // Name: Swinub
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 33 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PILOSWINE_ANIM_INDEX
@@ -2008,8 +2233,9 @@ namespace bongocat::assets {
         },
         // Name: Piloswine
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAMOSWINE_ANIM_INDEX
@@ -2017,8 +2243,9 @@ namespace bongocat::assets {
         },
         // Name: Corsola
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2026,8 +2253,9 @@ namespace bongocat::assets {
         },
         // Name: Remoraid
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_OCTILLERY_ANIM_INDEX
@@ -2035,8 +2263,9 @@ namespace bongocat::assets {
         },
         // Name: Octillery
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2044,8 +2273,9 @@ namespace bongocat::assets {
         },
         // Name: Delibird
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2053,8 +2283,9 @@ namespace bongocat::assets {
         },
         // Name: Mantine
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2062,8 +2293,9 @@ namespace bongocat::assets {
         },
         // Name: Skarmory
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2071,8 +2303,9 @@ namespace bongocat::assets {
         },
         // Name: Houndour
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HOUNDOOM_ANIM_INDEX
@@ -2080,8 +2313,9 @@ namespace bongocat::assets {
         },
         // Name: Houndoom
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2089,8 +2323,9 @@ namespace bongocat::assets {
         },
         // Name: Kingdra
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2098,8 +2333,9 @@ namespace bongocat::assets {
         },
         // Name: Phanpy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DONPHAN_ANIM_INDEX
@@ -2107,8 +2343,9 @@ namespace bongocat::assets {
         },
         // Name: Donphan
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2116,8 +2353,9 @@ namespace bongocat::assets {
         },
         // Name: Porygon2
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PORYGON_Z_ANIM_INDEX
@@ -2125,8 +2363,9 @@ namespace bongocat::assets {
         },
         // Name: Stantler
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2134,8 +2373,9 @@ namespace bongocat::assets {
         },
         // Name: Smeargle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2143,8 +2383,9 @@ namespace bongocat::assets {
         },
         // Name: Tyrogue
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 3,
             .animation_indices = {
                 PKMN_HITMONLEE_ANIM_INDEX ,PKMN_HITMONCHAN_ANIM_INDEX ,PKMN_HITMONTOP_ANIM_INDEX
@@ -2152,8 +2393,9 @@ namespace bongocat::assets {
         },
         // Name: Hitmontop
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2161,8 +2403,9 @@ namespace bongocat::assets {
         },
         // Name: Smoochum
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_JYNX_ANIM_INDEX
@@ -2170,8 +2413,9 @@ namespace bongocat::assets {
         },
         // Name: Elekid
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ELECTABUZZ_ANIM_INDEX
@@ -2179,8 +2423,9 @@ namespace bongocat::assets {
         },
         // Name: Magby
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MAGMAR_ANIM_INDEX
@@ -2188,8 +2433,9 @@ namespace bongocat::assets {
         },
         // Name: Miltank
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2197,8 +2443,9 @@ namespace bongocat::assets {
         },
         // Name: Blissey
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2206,8 +2453,9 @@ namespace bongocat::assets {
         },
         // Name: Raikou
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2215,8 +2463,9 @@ namespace bongocat::assets {
         },
         // Name: Entei
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2224,8 +2473,9 @@ namespace bongocat::assets {
         },
         // Name: Suicune
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2233,8 +2483,9 @@ namespace bongocat::assets {
         },
         // Name: Larvitar
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PUPITAR_ANIM_INDEX
@@ -2242,8 +2493,9 @@ namespace bongocat::assets {
         },
         // Name: Pupitar
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 55 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TYRANITAR_ANIM_INDEX
@@ -2251,8 +2503,9 @@ namespace bongocat::assets {
         },
         // Name: Tyranitar
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2260,8 +2513,9 @@ namespace bongocat::assets {
         },
         // Name: Lugia
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2269,8 +2523,9 @@ namespace bongocat::assets {
         },
         // Name: Ho-oh
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2278,8 +2533,9 @@ namespace bongocat::assets {
         },
         // Name: Celebi
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2287,8 +2543,9 @@ namespace bongocat::assets {
         },
         // Name: Treecko
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GROVYLE_ANIM_INDEX
@@ -2296,8 +2553,9 @@ namespace bongocat::assets {
         },
         // Name: Grovyle
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SCEPTILE_ANIM_INDEX
@@ -2305,8 +2563,9 @@ namespace bongocat::assets {
         },
         // Name: Sceptile
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2314,8 +2573,9 @@ namespace bongocat::assets {
         },
         // Name: Torchic
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_COMBUSKEN_ANIM_INDEX
@@ -2323,8 +2583,9 @@ namespace bongocat::assets {
         },
         // Name: Combusken
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BLAZIKEN_ANIM_INDEX
@@ -2332,8 +2593,9 @@ namespace bongocat::assets {
         },
         // Name: Blaziken
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2341,8 +2603,9 @@ namespace bongocat::assets {
         },
         // Name: Mudkip
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MARSHTOMP_ANIM_INDEX
@@ -2350,8 +2613,9 @@ namespace bongocat::assets {
         },
         // Name: Marshtomp
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWAMPERT_ANIM_INDEX
@@ -2359,8 +2623,9 @@ namespace bongocat::assets {
         },
         // Name: Swampert
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2368,8 +2633,9 @@ namespace bongocat::assets {
         },
         // Name: Poochyena
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MIGHTYENA_ANIM_INDEX
@@ -2377,8 +2643,9 @@ namespace bongocat::assets {
         },
         // Name: Mightyena
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2386,8 +2653,9 @@ namespace bongocat::assets {
         },
         // Name: Zigzagoon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LINOONE_ANIM_INDEX
@@ -2395,8 +2663,9 @@ namespace bongocat::assets {
         },
         // Name: Linoone
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2404,8 +2673,9 @@ namespace bongocat::assets {
         },
         // Name: Wurmple
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 7 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_SILCOON_ANIM_INDEX ,PKMN_CASCOON_ANIM_INDEX
@@ -2413,8 +2683,9 @@ namespace bongocat::assets {
         },
         // Name: Silcoon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 10 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BEAUTIFLY_ANIM_INDEX
@@ -2422,8 +2693,9 @@ namespace bongocat::assets {
         },
         // Name: Beautifly
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2431,8 +2703,9 @@ namespace bongocat::assets {
         },
         // Name: Cascoon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 10 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DUSTOX_ANIM_INDEX
@@ -2440,8 +2713,9 @@ namespace bongocat::assets {
         },
         // Name: Dustox
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2449,8 +2723,9 @@ namespace bongocat::assets {
         },
         // Name: Lotad
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 14 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LOMBRE_ANIM_INDEX
@@ -2458,8 +2733,9 @@ namespace bongocat::assets {
         },
         // Name: Lombre
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LUDICOLO_ANIM_INDEX
@@ -2467,8 +2743,9 @@ namespace bongocat::assets {
         },
         // Name: Ludicolo
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2476,8 +2753,9 @@ namespace bongocat::assets {
         },
         // Name: Seedot
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 14 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_NUZLEAF_ANIM_INDEX
@@ -2485,8 +2763,9 @@ namespace bongocat::assets {
         },
         // Name: Nuzleaf
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SHIFTRY_ANIM_INDEX
@@ -2494,8 +2773,9 @@ namespace bongocat::assets {
         },
         // Name: Shiftry
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2503,8 +2783,9 @@ namespace bongocat::assets {
         },
         // Name: Taillow
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWELLOW_ANIM_INDEX
@@ -2512,8 +2793,9 @@ namespace bongocat::assets {
         },
         // Name: Swellow
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2521,8 +2803,9 @@ namespace bongocat::assets {
         },
         // Name: Wingull
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PELIPPER_ANIM_INDEX
@@ -2530,8 +2813,9 @@ namespace bongocat::assets {
         },
         // Name: Pelipper
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2539,8 +2823,9 @@ namespace bongocat::assets {
         },
         // Name: Ralts
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KIRLIA_ANIM_INDEX
@@ -2548,8 +2833,9 @@ namespace bongocat::assets {
         },
         // Name: Kirlia
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_GARDEVOIR_ANIM_INDEX ,PKMN_GALLADE_ANIM_INDEX
@@ -2557,8 +2843,9 @@ namespace bongocat::assets {
         },
         // Name: Gardevoir
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2566,8 +2853,9 @@ namespace bongocat::assets {
         },
         // Name: Surskit
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MASQUERAIN_ANIM_INDEX
@@ -2575,8 +2863,9 @@ namespace bongocat::assets {
         },
         // Name: Masquerain
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2584,8 +2873,9 @@ namespace bongocat::assets {
         },
         // Name: Shroomish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 23 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BRELOOM_ANIM_INDEX
@@ -2593,8 +2883,9 @@ namespace bongocat::assets {
         },
         // Name: Breloom
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2602,8 +2893,9 @@ namespace bongocat::assets {
         },
         // Name: Slakoth
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VIGOROTH_ANIM_INDEX
@@ -2611,8 +2903,9 @@ namespace bongocat::assets {
         },
         // Name: Vigoroth
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SLAKING_ANIM_INDEX
@@ -2620,8 +2913,9 @@ namespace bongocat::assets {
         },
         // Name: Slaking
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2629,8 +2923,9 @@ namespace bongocat::assets {
         },
         // Name: Nincada
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_NINJASK_ANIM_INDEX ,PKMN_SHEDINJA_ANIM_INDEX
@@ -2638,8 +2933,9 @@ namespace bongocat::assets {
         },
         // Name: Ninjask
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2647,8 +2943,9 @@ namespace bongocat::assets {
         },
         // Name: Shedinja
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2656,8 +2953,9 @@ namespace bongocat::assets {
         },
         // Name: Whismur
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LOUDRED_ANIM_INDEX
@@ -2665,8 +2963,9 @@ namespace bongocat::assets {
         },
         // Name: Loudred
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EXPLOUD_ANIM_INDEX
@@ -2674,8 +2973,9 @@ namespace bongocat::assets {
         },
         // Name: Exploud
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2683,8 +2983,9 @@ namespace bongocat::assets {
         },
         // Name: Makuhita
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HARIYAMA_ANIM_INDEX
@@ -2692,8 +2993,9 @@ namespace bongocat::assets {
         },
         // Name: Hariyama
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2701,8 +3003,9 @@ namespace bongocat::assets {
         },
         // Name: Azurill
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MARILL_ANIM_INDEX
@@ -2710,8 +3013,9 @@ namespace bongocat::assets {
         },
         // Name: Nosepass
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PROBOPASS_ANIM_INDEX
@@ -2719,8 +3023,9 @@ namespace bongocat::assets {
         },
         // Name: Skitty
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DELCATTY_ANIM_INDEX
@@ -2728,8 +3033,9 @@ namespace bongocat::assets {
         },
         // Name: Delcatty
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2737,8 +3043,9 @@ namespace bongocat::assets {
         },
         // Name: Sableye
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2746,8 +3053,9 @@ namespace bongocat::assets {
         },
         // Name: Mawile
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2755,8 +3063,9 @@ namespace bongocat::assets {
         },
         // Name: Aron
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LAIRON_ANIM_INDEX
@@ -2764,8 +3073,9 @@ namespace bongocat::assets {
         },
         // Name: Lairon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 42 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_AGGRON_ANIM_INDEX
@@ -2773,8 +3083,9 @@ namespace bongocat::assets {
         },
         // Name: Aggron
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2782,8 +3093,9 @@ namespace bongocat::assets {
         },
         // Name: Meditite
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MEDICHAM_ANIM_INDEX
@@ -2791,8 +3103,9 @@ namespace bongocat::assets {
         },
         // Name: Medicham
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2800,8 +3113,9 @@ namespace bongocat::assets {
         },
         // Name: Electrike
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 26 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MANECTRIC_ANIM_INDEX
@@ -2809,8 +3123,9 @@ namespace bongocat::assets {
         },
         // Name: Manectric
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2818,8 +3133,9 @@ namespace bongocat::assets {
         },
         // Name: Plusle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2827,8 +3143,9 @@ namespace bongocat::assets {
         },
         // Name: Minun
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2836,8 +3153,9 @@ namespace bongocat::assets {
         },
         // Name: Volbeat
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2845,8 +3163,9 @@ namespace bongocat::assets {
         },
         // Name: Illumise
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2854,8 +3173,9 @@ namespace bongocat::assets {
         },
         // Name: Roselia
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ROSERADE_ANIM_INDEX
@@ -2863,8 +3183,9 @@ namespace bongocat::assets {
         },
         // Name: Gulpin
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 26 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWALOT_ANIM_INDEX
@@ -2872,8 +3193,9 @@ namespace bongocat::assets {
         },
         // Name: Swalot
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2881,8 +3203,9 @@ namespace bongocat::assets {
         },
         // Name: Carvanha
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SHARPEDO_ANIM_INDEX
@@ -2890,8 +3213,9 @@ namespace bongocat::assets {
         },
         // Name: Sharpedo
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2899,8 +3223,9 @@ namespace bongocat::assets {
         },
         // Name: Wailmer
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WAILORD_ANIM_INDEX
@@ -2908,8 +3233,9 @@ namespace bongocat::assets {
         },
         // Name: Wailord
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2917,8 +3243,9 @@ namespace bongocat::assets {
         },
         // Name: Numel
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 33 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CAMERUPT_ANIM_INDEX
@@ -2926,8 +3253,9 @@ namespace bongocat::assets {
         },
         // Name: Camerupt
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2935,8 +3263,9 @@ namespace bongocat::assets {
         },
         // Name: Torkoal
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2944,8 +3273,9 @@ namespace bongocat::assets {
         },
         // Name: Spoink
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GRUMPIG_ANIM_INDEX
@@ -2953,8 +3283,9 @@ namespace bongocat::assets {
         },
         // Name: Grumpig
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2962,8 +3293,9 @@ namespace bongocat::assets {
         },
         // Name: Spinda
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2971,8 +3303,9 @@ namespace bongocat::assets {
         },
         // Name: Trapinch
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VIBRAVA_ANIM_INDEX
@@ -2980,8 +3313,9 @@ namespace bongocat::assets {
         },
         // Name: Vibrava
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 45 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FLYGON_ANIM_INDEX
@@ -2989,8 +3323,9 @@ namespace bongocat::assets {
         },
         // Name: Flygon
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -2998,8 +3333,9 @@ namespace bongocat::assets {
         },
         // Name: Cacnea
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CACTURNE_ANIM_INDEX
@@ -3007,8 +3343,9 @@ namespace bongocat::assets {
         },
         // Name: Cacturne
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3016,8 +3353,9 @@ namespace bongocat::assets {
         },
         // Name: Swablu
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ALTARIA_ANIM_INDEX
@@ -3025,8 +3363,9 @@ namespace bongocat::assets {
         },
         // Name: Altaria
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3034,8 +3373,9 @@ namespace bongocat::assets {
         },
         // Name: Zangoose
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3043,8 +3383,9 @@ namespace bongocat::assets {
         },
         // Name: Seviper
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3052,8 +3393,9 @@ namespace bongocat::assets {
         },
         // Name: Lunatone
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3061,8 +3403,9 @@ namespace bongocat::assets {
         },
         // Name: Solrock
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3070,8 +3413,9 @@ namespace bongocat::assets {
         },
         // Name: Barboach
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WHISCASH_ANIM_INDEX
@@ -3079,8 +3423,9 @@ namespace bongocat::assets {
         },
         // Name: Whiscash
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3088,8 +3433,9 @@ namespace bongocat::assets {
         },
         // Name: Corphish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CRAWDAUNT_ANIM_INDEX
@@ -3097,8 +3443,9 @@ namespace bongocat::assets {
         },
         // Name: Crawdaunt
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3106,8 +3453,9 @@ namespace bongocat::assets {
         },
         // Name: Baltoy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CLAYDOL_ANIM_INDEX
@@ -3115,8 +3463,9 @@ namespace bongocat::assets {
         },
         // Name: Claydol
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3124,8 +3473,9 @@ namespace bongocat::assets {
         },
         // Name: Lileep
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CRADILY_ANIM_INDEX
@@ -3133,8 +3483,9 @@ namespace bongocat::assets {
         },
         // Name: Cradily
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3142,8 +3493,9 @@ namespace bongocat::assets {
         },
         // Name: Anorith
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ARMALDO_ANIM_INDEX
@@ -3151,8 +3503,9 @@ namespace bongocat::assets {
         },
         // Name: Armaldo
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3160,8 +3513,9 @@ namespace bongocat::assets {
         },
         // Name: Feebas
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MILOTIC_ANIM_INDEX
@@ -3169,8 +3523,9 @@ namespace bongocat::assets {
         },
         // Name: Milotic
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3178,8 +3533,9 @@ namespace bongocat::assets {
         },
         // Name: Castform
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3187,8 +3543,9 @@ namespace bongocat::assets {
         },
         // Name: Kecleon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3196,8 +3553,9 @@ namespace bongocat::assets {
         },
         // Name: Shuppet
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BANETTE_ANIM_INDEX
@@ -3205,8 +3563,9 @@ namespace bongocat::assets {
         },
         // Name: Banette
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3214,8 +3573,9 @@ namespace bongocat::assets {
         },
         // Name: Duskull
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DUSCLOPS_ANIM_INDEX
@@ -3223,8 +3583,9 @@ namespace bongocat::assets {
         },
         // Name: Dusclops
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DUSKNOIR_ANIM_INDEX
@@ -3232,8 +3593,9 @@ namespace bongocat::assets {
         },
         // Name: Tropius
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3241,8 +3603,9 @@ namespace bongocat::assets {
         },
         // Name: Chimecho
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3250,8 +3613,9 @@ namespace bongocat::assets {
         },
         // Name: Absol
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3259,8 +3623,9 @@ namespace bongocat::assets {
         },
         // Name: Wynaut
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 15 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WOBBUFFET_ANIM_INDEX
@@ -3268,8 +3633,9 @@ namespace bongocat::assets {
         },
         // Name: Snorunt
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_GLALIE_ANIM_INDEX ,PKMN_FROSLASS_ANIM_INDEX
@@ -3277,8 +3643,9 @@ namespace bongocat::assets {
         },
         // Name: Glalie
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3286,8 +3653,9 @@ namespace bongocat::assets {
         },
         // Name: Spheal
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SEALEO_ANIM_INDEX
@@ -3295,8 +3663,9 @@ namespace bongocat::assets {
         },
         // Name: Sealeo
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 44 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WALREIN_ANIM_INDEX
@@ -3304,8 +3673,9 @@ namespace bongocat::assets {
         },
         // Name: Walrein
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3313,8 +3683,9 @@ namespace bongocat::assets {
         },
         // Name: Clamperl
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_HUNTAIL_ANIM_INDEX ,PKMN_GOREBYSS_ANIM_INDEX
@@ -3322,8 +3693,9 @@ namespace bongocat::assets {
         },
         // Name: Huntail
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3331,8 +3703,9 @@ namespace bongocat::assets {
         },
         // Name: Gorebyss
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3340,8 +3713,9 @@ namespace bongocat::assets {
         },
         // Name: Relicanth
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3349,8 +3723,9 @@ namespace bongocat::assets {
         },
         // Name: Luvdisc
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3358,8 +3733,9 @@ namespace bongocat::assets {
         },
         // Name: Bagon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SHELGON_ANIM_INDEX
@@ -3367,8 +3743,9 @@ namespace bongocat::assets {
         },
         // Name: Shelgon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 50 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SALAMENCE_ANIM_INDEX
@@ -3376,8 +3753,9 @@ namespace bongocat::assets {
         },
         // Name: Salamence
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3385,8 +3763,9 @@ namespace bongocat::assets {
         },
         // Name: Beldum
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_METANG_ANIM_INDEX
@@ -3394,8 +3773,9 @@ namespace bongocat::assets {
         },
         // Name: Metang
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 45 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_METAGROSS_ANIM_INDEX
@@ -3403,8 +3783,9 @@ namespace bongocat::assets {
         },
         // Name: Metagross
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3412,8 +3793,9 @@ namespace bongocat::assets {
         },
         // Name: Regirock
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3421,8 +3803,9 @@ namespace bongocat::assets {
         },
         // Name: Regice
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3430,8 +3813,9 @@ namespace bongocat::assets {
         },
         // Name: Registeel
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3439,8 +3823,9 @@ namespace bongocat::assets {
         },
         // Name: Latias
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3448,8 +3833,9 @@ namespace bongocat::assets {
         },
         // Name: Latios
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3457,8 +3843,9 @@ namespace bongocat::assets {
         },
         // Name: Kyogre
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3466,8 +3853,9 @@ namespace bongocat::assets {
         },
         // Name: Groudon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3475,8 +3863,9 @@ namespace bongocat::assets {
         },
         // Name: Rayquaza
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3484,8 +3873,9 @@ namespace bongocat::assets {
         },
         // Name: Jirachi
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3493,8 +3883,9 @@ namespace bongocat::assets {
         },
         // Name: Deoxys
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3502,8 +3893,9 @@ namespace bongocat::assets {
         },
         // Name: Turtwig
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 18 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GROTLE_ANIM_INDEX
@@ -3511,8 +3903,9 @@ namespace bongocat::assets {
         },
         // Name: Grotle
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TORTERRA_ANIM_INDEX
@@ -3520,8 +3913,9 @@ namespace bongocat::assets {
         },
         // Name: Torterra
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3529,8 +3923,9 @@ namespace bongocat::assets {
         },
         // Name: Chimchar
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 14 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MONFERNO_ANIM_INDEX
@@ -3538,8 +3933,9 @@ namespace bongocat::assets {
         },
         // Name: Monferno
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_INFERNAPE_ANIM_INDEX
@@ -3547,8 +3943,9 @@ namespace bongocat::assets {
         },
         // Name: Infernape
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3556,8 +3953,9 @@ namespace bongocat::assets {
         },
         // Name: Piplup
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PRINPLUP_ANIM_INDEX
@@ -3565,8 +3963,9 @@ namespace bongocat::assets {
         },
         // Name: Prinplup
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EMPOLEON_ANIM_INDEX
@@ -3574,8 +3973,9 @@ namespace bongocat::assets {
         },
         // Name: Empoleon
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3583,8 +3983,9 @@ namespace bongocat::assets {
         },
         // Name: Starly
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 14 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_STARAVIA_ANIM_INDEX
@@ -3592,8 +3993,9 @@ namespace bongocat::assets {
         },
         // Name: Staravia
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_STARAPTOR_ANIM_INDEX
@@ -3601,8 +4003,9 @@ namespace bongocat::assets {
         },
         // Name: Staraptor
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3610,8 +4013,9 @@ namespace bongocat::assets {
         },
         // Name: Bidoof
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 15 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BIBAREL_ANIM_INDEX
@@ -3619,8 +4023,9 @@ namespace bongocat::assets {
         },
         // Name: Bibarel
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3628,8 +4033,9 @@ namespace bongocat::assets {
         },
         // Name: Kricketot
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 10 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KRICKETUNE_ANIM_INDEX
@@ -3637,8 +4043,9 @@ namespace bongocat::assets {
         },
         // Name: Kricketune
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3646,8 +4053,9 @@ namespace bongocat::assets {
         },
         // Name: Shinx
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 15 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LUXIO_ANIM_INDEX
@@ -3655,8 +4063,9 @@ namespace bongocat::assets {
         },
         // Name: Luxio
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LUXRAY_ANIM_INDEX
@@ -3664,8 +4073,9 @@ namespace bongocat::assets {
         },
         // Name: Luxray
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3673,8 +4083,9 @@ namespace bongocat::assets {
         },
         // Name: Budew
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ROSELIA_ANIM_INDEX
@@ -3682,8 +4093,9 @@ namespace bongocat::assets {
         },
         // Name: Roserade
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3691,8 +4103,9 @@ namespace bongocat::assets {
         },
         // Name: Cranidos
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_RAMPARDOS_ANIM_INDEX
@@ -3700,8 +4113,9 @@ namespace bongocat::assets {
         },
         // Name: Rampardos
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3709,8 +4123,9 @@ namespace bongocat::assets {
         },
         // Name: Shieldon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BASTIODON_ANIM_INDEX
@@ -3718,8 +4133,9 @@ namespace bongocat::assets {
         },
         // Name: Bastiodon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3727,8 +4143,9 @@ namespace bongocat::assets {
         },
         // Name: Burmy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 2,
             .animation_indices = {
                 PKMN_WORMADAM_ANIM_INDEX ,PKMN_MOTHIM_ANIM_INDEX
@@ -3736,8 +4153,9 @@ namespace bongocat::assets {
         },
         // Name: Wormadam
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3745,8 +4163,9 @@ namespace bongocat::assets {
         },
         // Name: Mothim
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3754,8 +4173,9 @@ namespace bongocat::assets {
         },
         // Name: Combee
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 21 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VESPIQUEN_ANIM_INDEX
@@ -3763,8 +4183,9 @@ namespace bongocat::assets {
         },
         // Name: Vespiquen
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3772,8 +4193,9 @@ namespace bongocat::assets {
         },
         // Name: Pachirisu
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3781,8 +4203,9 @@ namespace bongocat::assets {
         },
         // Name: Buizel
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 26 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FLOATZEL_ANIM_INDEX
@@ -3790,8 +4213,9 @@ namespace bongocat::assets {
         },
         // Name: Floatzel
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3799,8 +4223,9 @@ namespace bongocat::assets {
         },
         // Name: Cherubi
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHERRIM_ANIM_INDEX
@@ -3808,8 +4233,9 @@ namespace bongocat::assets {
         },
         // Name: Cherrim
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3817,8 +4243,9 @@ namespace bongocat::assets {
         },
         // Name: Shellos
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GASTRODON_ANIM_INDEX
@@ -3826,8 +4253,9 @@ namespace bongocat::assets {
         },
         // Name: Gastrodon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3835,8 +4263,9 @@ namespace bongocat::assets {
         },
         // Name: Ambipom
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3844,8 +4273,9 @@ namespace bongocat::assets {
         },
         // Name: Drifloon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DRIFBLIM_ANIM_INDEX
@@ -3853,8 +4283,9 @@ namespace bongocat::assets {
         },
         // Name: Drifblim
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3862,8 +4293,9 @@ namespace bongocat::assets {
         },
         // Name: Buneary
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LOPUNNY_ANIM_INDEX
@@ -3871,8 +4303,9 @@ namespace bongocat::assets {
         },
         // Name: Lopunny
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3880,8 +4313,9 @@ namespace bongocat::assets {
         },
         // Name: Mismagius
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3889,8 +4323,9 @@ namespace bongocat::assets {
         },
         // Name: Honchkrow
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3898,8 +4333,9 @@ namespace bongocat::assets {
         },
         // Name: Glameow
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PURUGLY_ANIM_INDEX
@@ -3907,8 +4343,9 @@ namespace bongocat::assets {
         },
         // Name: Purugly
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3916,8 +4353,9 @@ namespace bongocat::assets {
         },
         // Name: Chingling
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHIMECHO_ANIM_INDEX
@@ -3925,8 +4363,9 @@ namespace bongocat::assets {
         },
         // Name: Stunky
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SKUNTANK_ANIM_INDEX
@@ -3934,8 +4373,9 @@ namespace bongocat::assets {
         },
         // Name: Skuntank
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3943,8 +4383,9 @@ namespace bongocat::assets {
         },
         // Name: Bronzor
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 33 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BRONZONG_ANIM_INDEX
@@ -3952,8 +4393,9 @@ namespace bongocat::assets {
         },
         // Name: Bronzong
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3961,8 +4403,9 @@ namespace bongocat::assets {
         },
         // Name: Bonsly
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SUDOWOODO_ANIM_INDEX
@@ -3970,8 +4413,9 @@ namespace bongocat::assets {
         },
         // Name: Mime-jr
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MR_MIME_ANIM_INDEX
@@ -3979,8 +4423,9 @@ namespace bongocat::assets {
         },
         // Name: Happiny
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHANSEY_ANIM_INDEX
@@ -3988,8 +4433,9 @@ namespace bongocat::assets {
         },
         // Name: Chatot
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -3997,8 +4443,9 @@ namespace bongocat::assets {
         },
         // Name: Spiritomb
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4006,8 +4453,9 @@ namespace bongocat::assets {
         },
         // Name: Gible
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GABITE_ANIM_INDEX
@@ -4015,8 +4463,9 @@ namespace bongocat::assets {
         },
         // Name: Gabite
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 48 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GARCHOMP_ANIM_INDEX
@@ -4024,8 +4473,9 @@ namespace bongocat::assets {
         },
         // Name: Garchomp
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4033,8 +4483,9 @@ namespace bongocat::assets {
         },
         // Name: Munchlax
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SNORLAX_ANIM_INDEX
@@ -4042,8 +4493,9 @@ namespace bongocat::assets {
         },
         // Name: Riolu
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LUCARIO_ANIM_INDEX
@@ -4051,8 +4503,9 @@ namespace bongocat::assets {
         },
         // Name: Lucario
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4060,8 +4513,9 @@ namespace bongocat::assets {
         },
         // Name: Hippopotas
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HIPPOWDON_ANIM_INDEX
@@ -4069,8 +4523,9 @@ namespace bongocat::assets {
         },
         // Name: Hippowdon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4078,8 +4533,9 @@ namespace bongocat::assets {
         },
         // Name: Skorupi
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DRAPION_ANIM_INDEX
@@ -4087,8 +4543,9 @@ namespace bongocat::assets {
         },
         // Name: Drapion
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4096,8 +4553,9 @@ namespace bongocat::assets {
         },
         // Name: Croagunk
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TOXICROAK_ANIM_INDEX
@@ -4105,8 +4563,9 @@ namespace bongocat::assets {
         },
         // Name: Toxicroak
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4114,8 +4573,9 @@ namespace bongocat::assets {
         },
         // Name: Carnivine
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4123,8 +4583,9 @@ namespace bongocat::assets {
         },
         // Name: Finneon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 31 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LUMINEON_ANIM_INDEX
@@ -4132,8 +4593,9 @@ namespace bongocat::assets {
         },
         // Name: Lumineon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4141,8 +4603,9 @@ namespace bongocat::assets {
         },
         // Name: Mantyke
         {
-            // Stage: 
+            // Stage: Baby
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::Baby,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MANTINE_ANIM_INDEX
@@ -4150,8 +4613,9 @@ namespace bongocat::assets {
         },
         // Name: Snover
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ABOMASNOW_ANIM_INDEX
@@ -4159,8 +4623,9 @@ namespace bongocat::assets {
         },
         // Name: Abomasnow
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4168,8 +4633,9 @@ namespace bongocat::assets {
         },
         // Name: Weavile
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4177,8 +4643,9 @@ namespace bongocat::assets {
         },
         // Name: Magnezone
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4186,8 +4653,9 @@ namespace bongocat::assets {
         },
         // Name: Lickilicky
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4195,8 +4663,9 @@ namespace bongocat::assets {
         },
         // Name: Rhyperior
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4204,8 +4673,9 @@ namespace bongocat::assets {
         },
         // Name: Tangrowth
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4213,8 +4683,9 @@ namespace bongocat::assets {
         },
         // Name: Electivire
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4222,8 +4693,9 @@ namespace bongocat::assets {
         },
         // Name: Magmortar
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4231,8 +4703,9 @@ namespace bongocat::assets {
         },
         // Name: Togekiss
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4240,8 +4713,9 @@ namespace bongocat::assets {
         },
         // Name: Yanmega
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4249,8 +4723,9 @@ namespace bongocat::assets {
         },
         // Name: Leafeon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4258,8 +4733,9 @@ namespace bongocat::assets {
         },
         // Name: Glaceon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4267,8 +4743,9 @@ namespace bongocat::assets {
         },
         // Name: Gliscor
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4276,8 +4753,9 @@ namespace bongocat::assets {
         },
         // Name: Mamoswine
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4285,8 +4763,9 @@ namespace bongocat::assets {
         },
         // Name: Porygon-z
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4294,8 +4773,9 @@ namespace bongocat::assets {
         },
         // Name: Gallade
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4303,8 +4783,9 @@ namespace bongocat::assets {
         },
         // Name: Probopass
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4312,8 +4793,9 @@ namespace bongocat::assets {
         },
         // Name: Dusknoir
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4321,8 +4803,9 @@ namespace bongocat::assets {
         },
         // Name: Froslass
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4330,8 +4813,9 @@ namespace bongocat::assets {
         },
         // Name: Rotom
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4339,8 +4823,9 @@ namespace bongocat::assets {
         },
         // Name: Uxie
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4348,8 +4833,9 @@ namespace bongocat::assets {
         },
         // Name: Mesprit
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4357,8 +4843,9 @@ namespace bongocat::assets {
         },
         // Name: Azelf
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4366,8 +4853,9 @@ namespace bongocat::assets {
         },
         // Name: Dialga
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4375,8 +4863,9 @@ namespace bongocat::assets {
         },
         // Name: Palkia
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4384,8 +4873,9 @@ namespace bongocat::assets {
         },
         // Name: Heatran
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4393,8 +4883,9 @@ namespace bongocat::assets {
         },
         // Name: Regigigas
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4402,8 +4893,9 @@ namespace bongocat::assets {
         },
         // Name: Giratina
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4411,8 +4903,9 @@ namespace bongocat::assets {
         },
         // Name: Cresselia
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4420,8 +4913,9 @@ namespace bongocat::assets {
         },
         // Name: Phione
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MANAPHY_ANIM_INDEX
@@ -4429,8 +4923,9 @@ namespace bongocat::assets {
         },
         // Name: Manaphy
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4438,8 +4933,9 @@ namespace bongocat::assets {
         },
         // Name: Darkrai
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4447,8 +4943,9 @@ namespace bongocat::assets {
         },
         // Name: Shaymin
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4456,8 +4953,9 @@ namespace bongocat::assets {
         },
         // Name: Arceus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4465,8 +4963,9 @@ namespace bongocat::assets {
         },
         // Name: Victini
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4474,8 +4973,9 @@ namespace bongocat::assets {
         },
         // Name: Snivy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 17 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SERVINE_ANIM_INDEX
@@ -4483,8 +4983,9 @@ namespace bongocat::assets {
         },
         // Name: Servine
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SERPERIOR_ANIM_INDEX
@@ -4492,8 +4993,9 @@ namespace bongocat::assets {
         },
         // Name: Serperior
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4501,8 +5003,9 @@ namespace bongocat::assets {
         },
         // Name: Tepig
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 17 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PIGNITE_ANIM_INDEX
@@ -4510,8 +5013,9 @@ namespace bongocat::assets {
         },
         // Name: Pignite
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EMBOAR_ANIM_INDEX
@@ -4519,8 +5023,9 @@ namespace bongocat::assets {
         },
         // Name: Emboar
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4528,8 +5033,9 @@ namespace bongocat::assets {
         },
         // Name: Oshawott
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 17 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DEWOTT_ANIM_INDEX
@@ -4537,8 +5043,9 @@ namespace bongocat::assets {
         },
         // Name: Dewott
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SAMUROTT_ANIM_INDEX
@@ -4546,8 +5053,9 @@ namespace bongocat::assets {
         },
         // Name: Samurott
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4555,8 +5063,9 @@ namespace bongocat::assets {
         },
         // Name: Patrat
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WATCHOG_ANIM_INDEX
@@ -4564,8 +5073,9 @@ namespace bongocat::assets {
         },
         // Name: Watchog
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4573,8 +5083,9 @@ namespace bongocat::assets {
         },
         // Name: Lillipup
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 16 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HERDIER_ANIM_INDEX
@@ -4582,8 +5093,9 @@ namespace bongocat::assets {
         },
         // Name: Herdier
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_STOUTLAND_ANIM_INDEX
@@ -4591,8 +5103,9 @@ namespace bongocat::assets {
         },
         // Name: Stoutland
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4600,8 +5113,9 @@ namespace bongocat::assets {
         },
         // Name: Purrloin
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LIEPARD_ANIM_INDEX
@@ -4609,8 +5123,9 @@ namespace bongocat::assets {
         },
         // Name: Liepard
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4618,8 +5133,9 @@ namespace bongocat::assets {
         },
         // Name: Pansage
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SIMISAGE_ANIM_INDEX
@@ -4627,8 +5143,9 @@ namespace bongocat::assets {
         },
         // Name: Simisage
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4636,8 +5153,9 @@ namespace bongocat::assets {
         },
         // Name: Pansear
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SIMISEAR_ANIM_INDEX
@@ -4645,8 +5163,9 @@ namespace bongocat::assets {
         },
         // Name: Simisear
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4654,8 +5173,9 @@ namespace bongocat::assets {
         },
         // Name: Panpour
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SIMIPOUR_ANIM_INDEX
@@ -4663,8 +5183,9 @@ namespace bongocat::assets {
         },
         // Name: Simipour
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4672,8 +5193,9 @@ namespace bongocat::assets {
         },
         // Name: Munna
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MUSHARNA_ANIM_INDEX
@@ -4681,8 +5203,9 @@ namespace bongocat::assets {
         },
         // Name: Musharna
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4690,8 +5213,9 @@ namespace bongocat::assets {
         },
         // Name: Pidove
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 21 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_TRANQUILL_ANIM_INDEX
@@ -4699,8 +5223,9 @@ namespace bongocat::assets {
         },
         // Name: Tranquill
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_UNFEZANT_ANIM_INDEX
@@ -4708,8 +5233,9 @@ namespace bongocat::assets {
         },
         // Name: Unfezant
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4717,8 +5243,9 @@ namespace bongocat::assets {
         },
         // Name: Blitzle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 27 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ZEBSTRIKA_ANIM_INDEX
@@ -4726,8 +5253,9 @@ namespace bongocat::assets {
         },
         // Name: Zebstrika
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4735,8 +5263,9 @@ namespace bongocat::assets {
         },
         // Name: Roggenrola
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BOLDORE_ANIM_INDEX
@@ -4744,8 +5273,9 @@ namespace bongocat::assets {
         },
         // Name: Boldore
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GIGALITH_ANIM_INDEX
@@ -4753,8 +5283,9 @@ namespace bongocat::assets {
         },
         // Name: Gigalith
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4762,8 +5293,9 @@ namespace bongocat::assets {
         },
         // Name: Woobat
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWOOBAT_ANIM_INDEX
@@ -4771,8 +5303,9 @@ namespace bongocat::assets {
         },
         // Name: Swoobat
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4780,8 +5313,9 @@ namespace bongocat::assets {
         },
         // Name: Drilbur
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 31 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EXCADRILL_ANIM_INDEX
@@ -4789,8 +5323,9 @@ namespace bongocat::assets {
         },
         // Name: Excadrill
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4798,8 +5333,9 @@ namespace bongocat::assets {
         },
         // Name: Audino
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4807,8 +5343,9 @@ namespace bongocat::assets {
         },
         // Name: Timburr
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GURDURR_ANIM_INDEX
@@ -4816,8 +5353,9 @@ namespace bongocat::assets {
         },
         // Name: Gurdurr
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CONKELDURR_ANIM_INDEX
@@ -4825,8 +5363,9 @@ namespace bongocat::assets {
         },
         // Name: Conkeldurr
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4834,8 +5373,9 @@ namespace bongocat::assets {
         },
         // Name: Tympole
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 25 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_PALPITOAD_ANIM_INDEX
@@ -4843,8 +5383,9 @@ namespace bongocat::assets {
         },
         // Name: Palpitoad
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SEISMITOAD_ANIM_INDEX
@@ -4852,8 +5393,9 @@ namespace bongocat::assets {
         },
         // Name: Seismitoad
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4861,8 +5403,9 @@ namespace bongocat::assets {
         },
         // Name: Throh
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4870,8 +5413,9 @@ namespace bongocat::assets {
         },
         // Name: Sawk
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4879,8 +5423,9 @@ namespace bongocat::assets {
         },
         // Name: Sewaddle
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 20 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWADLOON_ANIM_INDEX
@@ -4888,8 +5433,9 @@ namespace bongocat::assets {
         },
         // Name: Swadloon
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LEAVANNY_ANIM_INDEX
@@ -4897,8 +5443,9 @@ namespace bongocat::assets {
         },
         // Name: Leavanny
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4906,8 +5453,9 @@ namespace bongocat::assets {
         },
         // Name: Venipede
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 22 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WHIRLIPEDE_ANIM_INDEX
@@ -4915,8 +5463,9 @@ namespace bongocat::assets {
         },
         // Name: Whirlipede
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SCOLIPEDE_ANIM_INDEX
@@ -4924,8 +5473,9 @@ namespace bongocat::assets {
         },
         // Name: Scolipede
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4933,8 +5483,9 @@ namespace bongocat::assets {
         },
         // Name: Cottonee
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_WHIMSICOTT_ANIM_INDEX
@@ -4942,8 +5493,9 @@ namespace bongocat::assets {
         },
         // Name: Whimsicott
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4951,8 +5503,9 @@ namespace bongocat::assets {
         },
         // Name: Petilil
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LILLIGANT_ANIM_INDEX
@@ -4960,8 +5513,9 @@ namespace bongocat::assets {
         },
         // Name: Lilligant
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4969,8 +5523,9 @@ namespace bongocat::assets {
         },
         // Name: Basculin
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -4978,8 +5533,9 @@ namespace bongocat::assets {
         },
         // Name: Sandile
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 29 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KROKOROK_ANIM_INDEX
@@ -4987,8 +5543,9 @@ namespace bongocat::assets {
         },
         // Name: Krokorok
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KROOKODILE_ANIM_INDEX
@@ -4996,8 +5553,9 @@ namespace bongocat::assets {
         },
         // Name: Krookodile
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5005,8 +5563,9 @@ namespace bongocat::assets {
         },
         // Name: Darumaka
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DARMANITAN_ANIM_INDEX
@@ -5014,8 +5573,9 @@ namespace bongocat::assets {
         },
         // Name: Darmanitan
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5023,8 +5583,9 @@ namespace bongocat::assets {
         },
         // Name: Maractus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5032,8 +5593,9 @@ namespace bongocat::assets {
         },
         // Name: Dwebble
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CRUSTLE_ANIM_INDEX
@@ -5041,8 +5603,9 @@ namespace bongocat::assets {
         },
         // Name: Crustle
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5050,8 +5613,9 @@ namespace bongocat::assets {
         },
         // Name: Scraggy
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 39 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SCRAFTY_ANIM_INDEX
@@ -5059,8 +5623,9 @@ namespace bongocat::assets {
         },
         // Name: Scrafty
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5068,8 +5633,9 @@ namespace bongocat::assets {
         },
         // Name: Sigilyph
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5077,8 +5643,9 @@ namespace bongocat::assets {
         },
         // Name: Yamask
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_COFAGRIGUS_ANIM_INDEX
@@ -5086,8 +5653,9 @@ namespace bongocat::assets {
         },
         // Name: Cofagrigus
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5095,8 +5663,9 @@ namespace bongocat::assets {
         },
         // Name: Tirtouga
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CARRACOSTA_ANIM_INDEX
@@ -5104,8 +5673,9 @@ namespace bongocat::assets {
         },
         // Name: Carracosta
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5113,8 +5683,9 @@ namespace bongocat::assets {
         },
         // Name: Archen
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ARCHEOPS_ANIM_INDEX
@@ -5122,8 +5693,9 @@ namespace bongocat::assets {
         },
         // Name: Archeops
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5131,8 +5703,9 @@ namespace bongocat::assets {
         },
         // Name: Trubbish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GARBODOR_ANIM_INDEX
@@ -5140,8 +5713,9 @@ namespace bongocat::assets {
         },
         // Name: Garbodor
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5149,8 +5723,9 @@ namespace bongocat::assets {
         },
         // Name: Zorua
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 30 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ZOROARK_ANIM_INDEX
@@ -5158,8 +5733,9 @@ namespace bongocat::assets {
         },
         // Name: Zoroark
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5167,8 +5743,9 @@ namespace bongocat::assets {
         },
         // Name: Minccino
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CINCCINO_ANIM_INDEX
@@ -5176,8 +5753,9 @@ namespace bongocat::assets {
         },
         // Name: Cinccino
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5185,8 +5763,9 @@ namespace bongocat::assets {
         },
         // Name: Gothita
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOTHORITA_ANIM_INDEX
@@ -5194,8 +5773,9 @@ namespace bongocat::assets {
         },
         // Name: Gothorita
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 41 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOTHITELLE_ANIM_INDEX
@@ -5203,8 +5783,9 @@ namespace bongocat::assets {
         },
         // Name: Gothitelle
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5212,8 +5793,9 @@ namespace bongocat::assets {
         },
         // Name: Solosis
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_DUOSION_ANIM_INDEX
@@ -5221,8 +5803,9 @@ namespace bongocat::assets {
         },
         // Name: Duosion
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 41 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_REUNICLUS_ANIM_INDEX
@@ -5230,8 +5813,9 @@ namespace bongocat::assets {
         },
         // Name: Reuniclus
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5239,8 +5823,9 @@ namespace bongocat::assets {
         },
         // Name: Ducklett
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SWANNA_ANIM_INDEX
@@ -5248,8 +5833,9 @@ namespace bongocat::assets {
         },
         // Name: Swanna
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5257,8 +5843,9 @@ namespace bongocat::assets {
         },
         // Name: Vanillite
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 35 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VANILLISH_ANIM_INDEX
@@ -5266,8 +5853,9 @@ namespace bongocat::assets {
         },
         // Name: Vanillish
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 47 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VANILLUXE_ANIM_INDEX
@@ -5275,8 +5863,9 @@ namespace bongocat::assets {
         },
         // Name: Vanilluxe
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5284,8 +5873,9 @@ namespace bongocat::assets {
         },
         // Name: Deerling
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 34 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_SAWSBUCK_ANIM_INDEX
@@ -5293,8 +5883,9 @@ namespace bongocat::assets {
         },
         // Name: Sawsbuck
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5302,8 +5893,9 @@ namespace bongocat::assets {
         },
         // Name: Emolga
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5311,8 +5903,9 @@ namespace bongocat::assets {
         },
         // Name: Karrablast
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ESCAVALIER_ANIM_INDEX
@@ -5320,8 +5913,9 @@ namespace bongocat::assets {
         },
         // Name: Escavalier
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5329,8 +5923,9 @@ namespace bongocat::assets {
         },
         // Name: Foongus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 39 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_AMOONGUSS_ANIM_INDEX
@@ -5338,8 +5933,9 @@ namespace bongocat::assets {
         },
         // Name: Amoonguss
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5347,8 +5943,9 @@ namespace bongocat::assets {
         },
         // Name: Frillish
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_JELLICENT_ANIM_INDEX
@@ -5356,8 +5953,9 @@ namespace bongocat::assets {
         },
         // Name: Jellicent
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5365,8 +5963,9 @@ namespace bongocat::assets {
         },
         // Name: Alomomola
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5374,8 +5973,9 @@ namespace bongocat::assets {
         },
         // Name: Joltik
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 36 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GALVANTULA_ANIM_INDEX
@@ -5383,8 +5983,9 @@ namespace bongocat::assets {
         },
         // Name: Galvantula
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5392,8 +5993,9 @@ namespace bongocat::assets {
         },
         // Name: Ferroseed
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 40 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FERROTHORN_ANIM_INDEX
@@ -5401,8 +6003,9 @@ namespace bongocat::assets {
         },
         // Name: Ferrothorn
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5410,8 +6013,9 @@ namespace bongocat::assets {
         },
         // Name: Klink
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KLANG_ANIM_INDEX
@@ -5419,8 +6023,9 @@ namespace bongocat::assets {
         },
         // Name: Klang
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 49 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_KLINKLANG_ANIM_INDEX
@@ -5428,8 +6033,9 @@ namespace bongocat::assets {
         },
         // Name: Klinklang
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5437,8 +6043,9 @@ namespace bongocat::assets {
         },
         // Name: Tynamo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 39 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EELEKTRIK_ANIM_INDEX
@@ -5446,8 +6053,9 @@ namespace bongocat::assets {
         },
         // Name: Eelektrik
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_EELEKTROSS_ANIM_INDEX
@@ -5455,8 +6063,9 @@ namespace bongocat::assets {
         },
         // Name: Eelektross
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5464,8 +6073,9 @@ namespace bongocat::assets {
         },
         // Name: Elgyem
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 42 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BEHEEYEM_ANIM_INDEX
@@ -5473,8 +6083,9 @@ namespace bongocat::assets {
         },
         // Name: Beheeyem
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5482,8 +6093,9 @@ namespace bongocat::assets {
         },
         // Name: Litwick
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 41 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_LAMPENT_ANIM_INDEX
@@ -5491,8 +6103,9 @@ namespace bongocat::assets {
         },
         // Name: Lampent
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 32 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_CHANDELURE_ANIM_INDEX
@@ -5500,8 +6113,9 @@ namespace bongocat::assets {
         },
         // Name: Chandelure
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5509,8 +6123,9 @@ namespace bongocat::assets {
         },
         // Name: Axew
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 38 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_FRAXURE_ANIM_INDEX
@@ -5518,8 +6133,9 @@ namespace bongocat::assets {
         },
         // Name: Fraxure
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 48 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HAXORUS_ANIM_INDEX
@@ -5527,8 +6143,9 @@ namespace bongocat::assets {
         },
         // Name: Haxorus
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5536,8 +6153,9 @@ namespace bongocat::assets {
         },
         // Name: Cubchoo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 37 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BEARTIC_ANIM_INDEX
@@ -5545,8 +6163,9 @@ namespace bongocat::assets {
         },
         // Name: Beartic
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5554,8 +6173,9 @@ namespace bongocat::assets {
         },
         // Name: Cryogonal
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5563,8 +6183,9 @@ namespace bongocat::assets {
         },
         // Name: Shelmet
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 28 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ACCELGOR_ANIM_INDEX
@@ -5572,8 +6193,9 @@ namespace bongocat::assets {
         },
         // Name: Accelgor
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5581,8 +6203,9 @@ namespace bongocat::assets {
         },
         // Name: Stunfisk
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5590,8 +6213,9 @@ namespace bongocat::assets {
         },
         // Name: Mienfoo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 50 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MIENSHAO_ANIM_INDEX
@@ -5599,8 +6223,9 @@ namespace bongocat::assets {
         },
         // Name: Mienshao
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5608,8 +6233,9 @@ namespace bongocat::assets {
         },
         // Name: Druddigon
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5617,8 +6243,9 @@ namespace bongocat::assets {
         },
         // Name: Golett
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 43 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_GOLURK_ANIM_INDEX
@@ -5626,8 +6253,9 @@ namespace bongocat::assets {
         },
         // Name: Golurk
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5635,8 +6263,9 @@ namespace bongocat::assets {
         },
         // Name: Pawniard
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 52 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BISHARP_ANIM_INDEX
@@ -5644,8 +6273,9 @@ namespace bongocat::assets {
         },
         // Name: Bisharp
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 24 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5653,8 +6283,9 @@ namespace bongocat::assets {
         },
         // Name: Bouffalant
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5662,8 +6293,9 @@ namespace bongocat::assets {
         },
         // Name: Rufflet
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 54 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_BRAVIARY_ANIM_INDEX
@@ -5671,8 +6303,9 @@ namespace bongocat::assets {
         },
         // Name: Braviary
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5680,8 +6313,9 @@ namespace bongocat::assets {
         },
         // Name: Vullaby
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 54 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_MANDIBUZZ_ANIM_INDEX
@@ -5689,8 +6323,9 @@ namespace bongocat::assets {
         },
         // Name: Mandibuzz
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5698,8 +6333,9 @@ namespace bongocat::assets {
         },
         // Name: Heatmor
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5707,8 +6343,9 @@ namespace bongocat::assets {
         },
         // Name: Durant
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5716,8 +6353,9 @@ namespace bongocat::assets {
         },
         // Name: Deino
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 50 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_ZWEILOUS_ANIM_INDEX
@@ -5725,8 +6363,9 @@ namespace bongocat::assets {
         },
         // Name: Zweilous
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 64 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_HYDREIGON_ANIM_INDEX
@@ -5734,8 +6373,9 @@ namespace bongocat::assets {
         },
         // Name: Hydreigon
         {
-            // Stage: 
+            // Stage: StageIII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageIII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5743,8 +6383,9 @@ namespace bongocat::assets {
         },
         // Name: Larvesta
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = 59 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 1,
             .animation_indices = {
                 PKMN_VOLCARONA_ANIM_INDEX
@@ -5752,8 +6393,9 @@ namespace bongocat::assets {
         },
         // Name: Volcarona
         {
-            // Stage: 
+            // Stage: StageII
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageII,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5761,8 +6403,9 @@ namespace bongocat::assets {
         },
         // Name: Cobalion
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5770,8 +6413,9 @@ namespace bongocat::assets {
         },
         // Name: Terrakion
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5779,8 +6423,9 @@ namespace bongocat::assets {
         },
         // Name: Virizion
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5788,8 +6433,9 @@ namespace bongocat::assets {
         },
         // Name: Tornadus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5797,8 +6443,9 @@ namespace bongocat::assets {
         },
         // Name: Thundurus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5806,8 +6453,9 @@ namespace bongocat::assets {
         },
         // Name: Reshiram
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5815,8 +6463,9 @@ namespace bongocat::assets {
         },
         // Name: Zekrom
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5824,8 +6473,9 @@ namespace bongocat::assets {
         },
         // Name: Landorus
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5833,8 +6483,9 @@ namespace bongocat::assets {
         },
         // Name: Kyurem
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5842,8 +6493,9 @@ namespace bongocat::assets {
         },
         // Name: Keldeo
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5851,8 +6503,9 @@ namespace bongocat::assets {
         },
         // Name: Meloetta
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5860,8 +6513,9 @@ namespace bongocat::assets {
         },
         // Name: Genesect
         {
-            // Stage: 
+            // Stage: StageI
             .conditions = { .next_evolution_time_sec = -1, .min_lvl = -1 },
+            .stage = animation::animation_pkmn_evolution_stage_t::StageI,
             .num_animation_indices = 0,
             .animation_indices = {
                 
@@ -5869,12 +6523,686 @@ namespace bongocat::assets {
         },
 
     };
+    static_assert(PKMN_ANIM_COUNT < UINT16_MAX, "anim index does not fit in compact uint16_t");
     animation::animation_evolution_data_t get_pkmn_evolution_data(size_t index) {
         using namespace assets;
         assert(LEN_ARRAY(pkmn_evol_data_table) == PKMN_ANIM_COUNT);
         assert(index < PKMN_ANIM_COUNT);
         auto result = expand_evolution_data(pkmn_evol_data_table[index]);
         return result;
+    }
+
+    static constexpr animation::animation_evolution_stage_indices_type_t pkmn_evol_stage_baby_indices[] ASSETS_PKMN_EVOL_DATA_SECTION = {
+        PKMN_PICHU_ANIM_INDEX,
+        PKMN_CLEFFA_ANIM_INDEX,
+        PKMN_IGGLYBUFF_ANIM_INDEX,
+        PKMN_TOGEPI_ANIM_INDEX,
+        PKMN_TYROGUE_ANIM_INDEX,
+        PKMN_SMOOCHUM_ANIM_INDEX,
+        PKMN_ELEKID_ANIM_INDEX,
+        PKMN_MAGBY_ANIM_INDEX,
+        PKMN_AZURILL_ANIM_INDEX,
+        PKMN_WYNAUT_ANIM_INDEX,
+        PKMN_BUDEW_ANIM_INDEX,
+        PKMN_CHINGLING_ANIM_INDEX,
+        PKMN_BONSLY_ANIM_INDEX,
+        PKMN_MIME_JR_ANIM_INDEX,
+        PKMN_HAPPINY_ANIM_INDEX,
+        PKMN_MUNCHLAX_ANIM_INDEX,
+        PKMN_RIOLU_ANIM_INDEX,
+        PKMN_MANTYKE_ANIM_INDEX
+    };
+    static constexpr animation::animation_evolution_stage_indices_type_t pkmn_evol_stage_stagei_indices[] ASSETS_PKMN_EVOL_DATA_SECTION = {
+        PKMN_BULBASAUR_ANIM_INDEX,
+        PKMN_CHARMANDER_ANIM_INDEX,
+        PKMN_SQUIRTLE_ANIM_INDEX,
+        PKMN_CATERPIE_ANIM_INDEX,
+        PKMN_WEEDLE_ANIM_INDEX,
+        PKMN_PIDGEY_ANIM_INDEX,
+        PKMN_RATTATA_ANIM_INDEX,
+        PKMN_SPEAROW_ANIM_INDEX,
+        PKMN_EKANS_ANIM_INDEX,
+        PKMN_PIKACHU_ANIM_INDEX,
+        PKMN_SANDSHREW_ANIM_INDEX,
+        PKMN_NIDORAN_F_ANIM_INDEX,
+        PKMN_NIDORAN_M_ANIM_INDEX,
+        PKMN_CLEFAIRY_ANIM_INDEX,
+        PKMN_VULPIX_ANIM_INDEX,
+        PKMN_JIGGLYPUFF_ANIM_INDEX,
+        PKMN_ZUBAT_ANIM_INDEX,
+        PKMN_ODDISH_ANIM_INDEX,
+        PKMN_PARAS_ANIM_INDEX,
+        PKMN_VENONAT_ANIM_INDEX,
+        PKMN_DIGLETT_ANIM_INDEX,
+        PKMN_MEOWTH_ANIM_INDEX,
+        PKMN_PSYDUCK_ANIM_INDEX,
+        PKMN_MANKEY_ANIM_INDEX,
+        PKMN_GROWLITHE_ANIM_INDEX,
+        PKMN_POLIWAG_ANIM_INDEX,
+        PKMN_ABRA_ANIM_INDEX,
+        PKMN_MACHOP_ANIM_INDEX,
+        PKMN_BELLSPROUT_ANIM_INDEX,
+        PKMN_TENTACOOL_ANIM_INDEX,
+        PKMN_GEODUDE_ANIM_INDEX,
+        PKMN_PONYTA_ANIM_INDEX,
+        PKMN_SLOWPOKE_ANIM_INDEX,
+        PKMN_MAGNEMITE_ANIM_INDEX,
+        PKMN_FARFETCHD_ANIM_INDEX,
+        PKMN_DODUO_ANIM_INDEX,
+        PKMN_SEEL_ANIM_INDEX,
+        PKMN_GRIMER_ANIM_INDEX,
+        PKMN_SHELLDER_ANIM_INDEX,
+        PKMN_GASTLY_ANIM_INDEX,
+        PKMN_ONIX_ANIM_INDEX,
+        PKMN_DROWZEE_ANIM_INDEX,
+        PKMN_KRABBY_ANIM_INDEX,
+        PKMN_VOLTORB_ANIM_INDEX,
+        PKMN_EXEGGCUTE_ANIM_INDEX,
+        PKMN_CUBONE_ANIM_INDEX,
+        PKMN_HITMONLEE_ANIM_INDEX,
+        PKMN_HITMONCHAN_ANIM_INDEX,
+        PKMN_LICKITUNG_ANIM_INDEX,
+        PKMN_KOFFING_ANIM_INDEX,
+        PKMN_RHYHORN_ANIM_INDEX,
+        PKMN_CHANSEY_ANIM_INDEX,
+        PKMN_TANGELA_ANIM_INDEX,
+        PKMN_KANGASKHAN_ANIM_INDEX,
+        PKMN_HORSEA_ANIM_INDEX,
+        PKMN_GOLDEEN_ANIM_INDEX,
+        PKMN_STARYU_ANIM_INDEX,
+        PKMN_MR_MIME_ANIM_INDEX,
+        PKMN_SCYTHER_ANIM_INDEX,
+        PKMN_JYNX_ANIM_INDEX,
+        PKMN_ELECTABUZZ_ANIM_INDEX,
+        PKMN_MAGMAR_ANIM_INDEX,
+        PKMN_PINSIR_ANIM_INDEX,
+        PKMN_TAUROS_ANIM_INDEX,
+        PKMN_MAGIKARP_ANIM_INDEX,
+        PKMN_LAPRAS_ANIM_INDEX,
+        PKMN_DITTO_ANIM_INDEX,
+        PKMN_EEVEE_ANIM_INDEX,
+        PKMN_PORYGON_ANIM_INDEX,
+        PKMN_OMANYTE_ANIM_INDEX,
+        PKMN_KABUTO_ANIM_INDEX,
+        PKMN_AERODACTYL_ANIM_INDEX,
+        PKMN_SNORLAX_ANIM_INDEX,
+        PKMN_ARTICUNO_ANIM_INDEX,
+        PKMN_ZAPDOS_ANIM_INDEX,
+        PKMN_MOLTRES_ANIM_INDEX,
+        PKMN_DRATINI_ANIM_INDEX,
+        PKMN_MEWTWO_ANIM_INDEX,
+        PKMN_MEW_ANIM_INDEX,
+        PKMN_CHIKORITA_ANIM_INDEX,
+        PKMN_CYNDAQUIL_ANIM_INDEX,
+        PKMN_TOTODILE_ANIM_INDEX,
+        PKMN_SENTRET_ANIM_INDEX,
+        PKMN_HOOTHOOT_ANIM_INDEX,
+        PKMN_LEDYBA_ANIM_INDEX,
+        PKMN_SPINARAK_ANIM_INDEX,
+        PKMN_CHINCHOU_ANIM_INDEX,
+        PKMN_TOGETIC_ANIM_INDEX,
+        PKMN_NATU_ANIM_INDEX,
+        PKMN_MAREEP_ANIM_INDEX,
+        PKMN_MARILL_ANIM_INDEX,
+        PKMN_SUDOWOODO_ANIM_INDEX,
+        PKMN_HOPPIP_ANIM_INDEX,
+        PKMN_AIPOM_ANIM_INDEX,
+        PKMN_SUNKERN_ANIM_INDEX,
+        PKMN_YANMA_ANIM_INDEX,
+        PKMN_WOOPER_ANIM_INDEX,
+        PKMN_MURKROW_ANIM_INDEX,
+        PKMN_MISDREAVUS_ANIM_INDEX,
+        PKMN_UNOWN_ANIM_INDEX,
+        PKMN_WOBBUFFET_ANIM_INDEX,
+        PKMN_GIRAFARIG_ANIM_INDEX,
+        PKMN_PINECO_ANIM_INDEX,
+        PKMN_DUNSPARCE_ANIM_INDEX,
+        PKMN_GLIGAR_ANIM_INDEX,
+        PKMN_SNUBBULL_ANIM_INDEX,
+        PKMN_QWILFISH_ANIM_INDEX,
+        PKMN_SHUCKLE_ANIM_INDEX,
+        PKMN_HERACROSS_ANIM_INDEX,
+        PKMN_SNEASEL_ANIM_INDEX,
+        PKMN_TEDDIURSA_ANIM_INDEX,
+        PKMN_SLUGMA_ANIM_INDEX,
+        PKMN_SWINUB_ANIM_INDEX,
+        PKMN_CORSOLA_ANIM_INDEX,
+        PKMN_REMORAID_ANIM_INDEX,
+        PKMN_DELIBIRD_ANIM_INDEX,
+        PKMN_MANTINE_ANIM_INDEX,
+        PKMN_SKARMORY_ANIM_INDEX,
+        PKMN_HOUNDOUR_ANIM_INDEX,
+        PKMN_PHANPY_ANIM_INDEX,
+        PKMN_STANTLER_ANIM_INDEX,
+        PKMN_SMEARGLE_ANIM_INDEX,
+        PKMN_HITMONTOP_ANIM_INDEX,
+        PKMN_MILTANK_ANIM_INDEX,
+        PKMN_RAIKOU_ANIM_INDEX,
+        PKMN_ENTEI_ANIM_INDEX,
+        PKMN_SUICUNE_ANIM_INDEX,
+        PKMN_LARVITAR_ANIM_INDEX,
+        PKMN_LUGIA_ANIM_INDEX,
+        PKMN_HO_OH_ANIM_INDEX,
+        PKMN_CELEBI_ANIM_INDEX,
+        PKMN_TREECKO_ANIM_INDEX,
+        PKMN_TORCHIC_ANIM_INDEX,
+        PKMN_MUDKIP_ANIM_INDEX,
+        PKMN_POOCHYENA_ANIM_INDEX,
+        PKMN_ZIGZAGOON_ANIM_INDEX,
+        PKMN_WURMPLE_ANIM_INDEX,
+        PKMN_LOTAD_ANIM_INDEX,
+        PKMN_SEEDOT_ANIM_INDEX,
+        PKMN_TAILLOW_ANIM_INDEX,
+        PKMN_WINGULL_ANIM_INDEX,
+        PKMN_RALTS_ANIM_INDEX,
+        PKMN_SURSKIT_ANIM_INDEX,
+        PKMN_SHROOMISH_ANIM_INDEX,
+        PKMN_SLAKOTH_ANIM_INDEX,
+        PKMN_NINCADA_ANIM_INDEX,
+        PKMN_WHISMUR_ANIM_INDEX,
+        PKMN_MAKUHITA_ANIM_INDEX,
+        PKMN_NOSEPASS_ANIM_INDEX,
+        PKMN_SKITTY_ANIM_INDEX,
+        PKMN_SABLEYE_ANIM_INDEX,
+        PKMN_MAWILE_ANIM_INDEX,
+        PKMN_ARON_ANIM_INDEX,
+        PKMN_MEDITITE_ANIM_INDEX,
+        PKMN_ELECTRIKE_ANIM_INDEX,
+        PKMN_PLUSLE_ANIM_INDEX,
+        PKMN_MINUN_ANIM_INDEX,
+        PKMN_VOLBEAT_ANIM_INDEX,
+        PKMN_ILLUMISE_ANIM_INDEX,
+        PKMN_ROSELIA_ANIM_INDEX,
+        PKMN_GULPIN_ANIM_INDEX,
+        PKMN_CARVANHA_ANIM_INDEX,
+        PKMN_WAILMER_ANIM_INDEX,
+        PKMN_NUMEL_ANIM_INDEX,
+        PKMN_TORKOAL_ANIM_INDEX,
+        PKMN_SPOINK_ANIM_INDEX,
+        PKMN_SPINDA_ANIM_INDEX,
+        PKMN_TRAPINCH_ANIM_INDEX,
+        PKMN_CACNEA_ANIM_INDEX,
+        PKMN_SWABLU_ANIM_INDEX,
+        PKMN_ZANGOOSE_ANIM_INDEX,
+        PKMN_SEVIPER_ANIM_INDEX,
+        PKMN_LUNATONE_ANIM_INDEX,
+        PKMN_SOLROCK_ANIM_INDEX,
+        PKMN_BARBOACH_ANIM_INDEX,
+        PKMN_CORPHISH_ANIM_INDEX,
+        PKMN_BALTOY_ANIM_INDEX,
+        PKMN_LILEEP_ANIM_INDEX,
+        PKMN_ANORITH_ANIM_INDEX,
+        PKMN_FEEBAS_ANIM_INDEX,
+        PKMN_CASTFORM_ANIM_INDEX,
+        PKMN_KECLEON_ANIM_INDEX,
+        PKMN_SHUPPET_ANIM_INDEX,
+        PKMN_DUSKULL_ANIM_INDEX,
+        PKMN_TROPIUS_ANIM_INDEX,
+        PKMN_CHIMECHO_ANIM_INDEX,
+        PKMN_ABSOL_ANIM_INDEX,
+        PKMN_SNORUNT_ANIM_INDEX,
+        PKMN_SPHEAL_ANIM_INDEX,
+        PKMN_CLAMPERL_ANIM_INDEX,
+        PKMN_RELICANTH_ANIM_INDEX,
+        PKMN_LUVDISC_ANIM_INDEX,
+        PKMN_BAGON_ANIM_INDEX,
+        PKMN_BELDUM_ANIM_INDEX,
+        PKMN_REGIROCK_ANIM_INDEX,
+        PKMN_REGICE_ANIM_INDEX,
+        PKMN_REGISTEEL_ANIM_INDEX,
+        PKMN_LATIAS_ANIM_INDEX,
+        PKMN_LATIOS_ANIM_INDEX,
+        PKMN_KYOGRE_ANIM_INDEX,
+        PKMN_GROUDON_ANIM_INDEX,
+        PKMN_RAYQUAZA_ANIM_INDEX,
+        PKMN_JIRACHI_ANIM_INDEX,
+        PKMN_DEOXYS_ANIM_INDEX,
+        PKMN_TURTWIG_ANIM_INDEX,
+        PKMN_CHIMCHAR_ANIM_INDEX,
+        PKMN_PIPLUP_ANIM_INDEX,
+        PKMN_STARLY_ANIM_INDEX,
+        PKMN_BIDOOF_ANIM_INDEX,
+        PKMN_KRICKETOT_ANIM_INDEX,
+        PKMN_SHINX_ANIM_INDEX,
+        PKMN_CRANIDOS_ANIM_INDEX,
+        PKMN_SHIELDON_ANIM_INDEX,
+        PKMN_BURMY_ANIM_INDEX,
+        PKMN_COMBEE_ANIM_INDEX,
+        PKMN_PACHIRISU_ANIM_INDEX,
+        PKMN_BUIZEL_ANIM_INDEX,
+        PKMN_CHERUBI_ANIM_INDEX,
+        PKMN_SHELLOS_ANIM_INDEX,
+        PKMN_DRIFLOON_ANIM_INDEX,
+        PKMN_BUNEARY_ANIM_INDEX,
+        PKMN_GLAMEOW_ANIM_INDEX,
+        PKMN_STUNKY_ANIM_INDEX,
+        PKMN_BRONZOR_ANIM_INDEX,
+        PKMN_CHATOT_ANIM_INDEX,
+        PKMN_SPIRITOMB_ANIM_INDEX,
+        PKMN_GIBLE_ANIM_INDEX,
+        PKMN_LUCARIO_ANIM_INDEX,
+        PKMN_HIPPOPOTAS_ANIM_INDEX,
+        PKMN_SKORUPI_ANIM_INDEX,
+        PKMN_CROAGUNK_ANIM_INDEX,
+        PKMN_CARNIVINE_ANIM_INDEX,
+        PKMN_FINNEON_ANIM_INDEX,
+        PKMN_SNOVER_ANIM_INDEX,
+        PKMN_ROTOM_ANIM_INDEX,
+        PKMN_UXIE_ANIM_INDEX,
+        PKMN_MESPRIT_ANIM_INDEX,
+        PKMN_AZELF_ANIM_INDEX,
+        PKMN_DIALGA_ANIM_INDEX,
+        PKMN_PALKIA_ANIM_INDEX,
+        PKMN_HEATRAN_ANIM_INDEX,
+        PKMN_REGIGIGAS_ANIM_INDEX,
+        PKMN_GIRATINA_ANIM_INDEX,
+        PKMN_CRESSELIA_ANIM_INDEX,
+        PKMN_PHIONE_ANIM_INDEX,
+        PKMN_DARKRAI_ANIM_INDEX,
+        PKMN_SHAYMIN_ANIM_INDEX,
+        PKMN_ARCEUS_ANIM_INDEX,
+        PKMN_VICTINI_ANIM_INDEX,
+        PKMN_SNIVY_ANIM_INDEX,
+        PKMN_TEPIG_ANIM_INDEX,
+        PKMN_OSHAWOTT_ANIM_INDEX,
+        PKMN_PATRAT_ANIM_INDEX,
+        PKMN_LILLIPUP_ANIM_INDEX,
+        PKMN_PURRLOIN_ANIM_INDEX,
+        PKMN_PANSAGE_ANIM_INDEX,
+        PKMN_PANSEAR_ANIM_INDEX,
+        PKMN_PANPOUR_ANIM_INDEX,
+        PKMN_MUNNA_ANIM_INDEX,
+        PKMN_PIDOVE_ANIM_INDEX,
+        PKMN_BLITZLE_ANIM_INDEX,
+        PKMN_ROGGENROLA_ANIM_INDEX,
+        PKMN_WOOBAT_ANIM_INDEX,
+        PKMN_DRILBUR_ANIM_INDEX,
+        PKMN_AUDINO_ANIM_INDEX,
+        PKMN_TIMBURR_ANIM_INDEX,
+        PKMN_TYMPOLE_ANIM_INDEX,
+        PKMN_THROH_ANIM_INDEX,
+        PKMN_SAWK_ANIM_INDEX,
+        PKMN_SEWADDLE_ANIM_INDEX,
+        PKMN_VENIPEDE_ANIM_INDEX,
+        PKMN_COTTONEE_ANIM_INDEX,
+        PKMN_PETILIL_ANIM_INDEX,
+        PKMN_BASCULIN_ANIM_INDEX,
+        PKMN_SANDILE_ANIM_INDEX,
+        PKMN_DARUMAKA_ANIM_INDEX,
+        PKMN_MARACTUS_ANIM_INDEX,
+        PKMN_DWEBBLE_ANIM_INDEX,
+        PKMN_SCRAGGY_ANIM_INDEX,
+        PKMN_SIGILYPH_ANIM_INDEX,
+        PKMN_YAMASK_ANIM_INDEX,
+        PKMN_TIRTOUGA_ANIM_INDEX,
+        PKMN_ARCHEN_ANIM_INDEX,
+        PKMN_TRUBBISH_ANIM_INDEX,
+        PKMN_ZORUA_ANIM_INDEX,
+        PKMN_MINCCINO_ANIM_INDEX,
+        PKMN_GOTHITA_ANIM_INDEX,
+        PKMN_SOLOSIS_ANIM_INDEX,
+        PKMN_DUCKLETT_ANIM_INDEX,
+        PKMN_VANILLITE_ANIM_INDEX,
+        PKMN_DEERLING_ANIM_INDEX,
+        PKMN_EMOLGA_ANIM_INDEX,
+        PKMN_KARRABLAST_ANIM_INDEX,
+        PKMN_FOONGUS_ANIM_INDEX,
+        PKMN_FRILLISH_ANIM_INDEX,
+        PKMN_ALOMOMOLA_ANIM_INDEX,
+        PKMN_JOLTIK_ANIM_INDEX,
+        PKMN_FERROSEED_ANIM_INDEX,
+        PKMN_KLINK_ANIM_INDEX,
+        PKMN_TYNAMO_ANIM_INDEX,
+        PKMN_ELGYEM_ANIM_INDEX,
+        PKMN_LITWICK_ANIM_INDEX,
+        PKMN_AXEW_ANIM_INDEX,
+        PKMN_CUBCHOO_ANIM_INDEX,
+        PKMN_CRYOGONAL_ANIM_INDEX,
+        PKMN_SHELMET_ANIM_INDEX,
+        PKMN_STUNFISK_ANIM_INDEX,
+        PKMN_MIENFOO_ANIM_INDEX,
+        PKMN_DRUDDIGON_ANIM_INDEX,
+        PKMN_GOLETT_ANIM_INDEX,
+        PKMN_PAWNIARD_ANIM_INDEX,
+        PKMN_BOUFFALANT_ANIM_INDEX,
+        PKMN_RUFFLET_ANIM_INDEX,
+        PKMN_VULLABY_ANIM_INDEX,
+        PKMN_HEATMOR_ANIM_INDEX,
+        PKMN_DURANT_ANIM_INDEX,
+        PKMN_DEINO_ANIM_INDEX,
+        PKMN_LARVESTA_ANIM_INDEX,
+        PKMN_COBALION_ANIM_INDEX,
+        PKMN_TERRAKION_ANIM_INDEX,
+        PKMN_VIRIZION_ANIM_INDEX,
+        PKMN_TORNADUS_ANIM_INDEX,
+        PKMN_THUNDURUS_ANIM_INDEX,
+        PKMN_RESHIRAM_ANIM_INDEX,
+        PKMN_ZEKROM_ANIM_INDEX,
+        PKMN_LANDORUS_ANIM_INDEX,
+        PKMN_KYUREM_ANIM_INDEX,
+        PKMN_KELDEO_ANIM_INDEX,
+        PKMN_MELOETTA_ANIM_INDEX,
+        PKMN_GENESECT_ANIM_INDEX
+    };
+    static constexpr animation::animation_evolution_stage_indices_type_t pkmn_evol_stage_stageii_indices[] ASSETS_PKMN_EVOL_DATA_SECTION = {
+        PKMN_IVYSAUR_ANIM_INDEX,
+        PKMN_CHARMELEON_ANIM_INDEX,
+        PKMN_WARTORTLE_ANIM_INDEX,
+        PKMN_METAPOD_ANIM_INDEX,
+        PKMN_KAKUNA_ANIM_INDEX,
+        PKMN_PIDGEOTTO_ANIM_INDEX,
+        PKMN_RATICATE_ANIM_INDEX,
+        PKMN_FEAROW_ANIM_INDEX,
+        PKMN_ARBOK_ANIM_INDEX,
+        PKMN_RAICHU_ANIM_INDEX,
+        PKMN_SANDSLASH_ANIM_INDEX,
+        PKMN_NIDORINA_ANIM_INDEX,
+        PKMN_NIDORINO_ANIM_INDEX,
+        PKMN_CLEFABLE_ANIM_INDEX,
+        PKMN_NINETALES_ANIM_INDEX,
+        PKMN_WIGGLYTUFF_ANIM_INDEX,
+        PKMN_GOLBAT_ANIM_INDEX,
+        PKMN_GLOOM_ANIM_INDEX,
+        PKMN_PARASECT_ANIM_INDEX,
+        PKMN_VENOMOTH_ANIM_INDEX,
+        PKMN_DUGTRIO_ANIM_INDEX,
+        PKMN_PERSIAN_ANIM_INDEX,
+        PKMN_GOLDUCK_ANIM_INDEX,
+        PKMN_PRIMEAPE_ANIM_INDEX,
+        PKMN_ARCANINE_ANIM_INDEX,
+        PKMN_POLIWHIRL_ANIM_INDEX,
+        PKMN_KADABRA_ANIM_INDEX,
+        PKMN_MACHOKE_ANIM_INDEX,
+        PKMN_WEEPINBELL_ANIM_INDEX,
+        PKMN_TENTACRUEL_ANIM_INDEX,
+        PKMN_GRAVELER_ANIM_INDEX,
+        PKMN_RAPIDASH_ANIM_INDEX,
+        PKMN_SLOWBRO_ANIM_INDEX,
+        PKMN_MAGNETON_ANIM_INDEX,
+        PKMN_DODRIO_ANIM_INDEX,
+        PKMN_DEWGONG_ANIM_INDEX,
+        PKMN_MUK_ANIM_INDEX,
+        PKMN_CLOYSTER_ANIM_INDEX,
+        PKMN_HAUNTER_ANIM_INDEX,
+        PKMN_HYPNO_ANIM_INDEX,
+        PKMN_KINGLER_ANIM_INDEX,
+        PKMN_ELECTRODE_ANIM_INDEX,
+        PKMN_EXEGGUTOR_ANIM_INDEX,
+        PKMN_MAROWAK_ANIM_INDEX,
+        PKMN_WEEZING_ANIM_INDEX,
+        PKMN_RHYDON_ANIM_INDEX,
+        PKMN_SEADRA_ANIM_INDEX,
+        PKMN_SEAKING_ANIM_INDEX,
+        PKMN_STARMIE_ANIM_INDEX,
+        PKMN_GYARADOS_ANIM_INDEX,
+        PKMN_VAPOREON_ANIM_INDEX,
+        PKMN_JOLTEON_ANIM_INDEX,
+        PKMN_FLAREON_ANIM_INDEX,
+        PKMN_OMASTAR_ANIM_INDEX,
+        PKMN_KABUTOPS_ANIM_INDEX,
+        PKMN_DRAGONAIR_ANIM_INDEX,
+        PKMN_BAYLEEF_ANIM_INDEX,
+        PKMN_QUILAVA_ANIM_INDEX,
+        PKMN_CROCONAW_ANIM_INDEX,
+        PKMN_FURRET_ANIM_INDEX,
+        PKMN_NOCTOWL_ANIM_INDEX,
+        PKMN_LEDIAN_ANIM_INDEX,
+        PKMN_ARIADOS_ANIM_INDEX,
+        PKMN_LANTURN_ANIM_INDEX,
+        PKMN_XATU_ANIM_INDEX,
+        PKMN_FLAAFFY_ANIM_INDEX,
+        PKMN_AZUMARILL_ANIM_INDEX,
+        PKMN_SKIPLOOM_ANIM_INDEX,
+        PKMN_SUNFLORA_ANIM_INDEX,
+        PKMN_QUAGSIRE_ANIM_INDEX,
+        PKMN_ESPEON_ANIM_INDEX,
+        PKMN_UMBREON_ANIM_INDEX,
+        PKMN_SLOWKING_ANIM_INDEX,
+        PKMN_FORRETRESS_ANIM_INDEX,
+        PKMN_STEELIX_ANIM_INDEX,
+        PKMN_GRANBULL_ANIM_INDEX,
+        PKMN_SCIZOR_ANIM_INDEX,
+        PKMN_URSARING_ANIM_INDEX,
+        PKMN_MAGCARGO_ANIM_INDEX,
+        PKMN_PILOSWINE_ANIM_INDEX,
+        PKMN_OCTILLERY_ANIM_INDEX,
+        PKMN_HOUNDOOM_ANIM_INDEX,
+        PKMN_DONPHAN_ANIM_INDEX,
+        PKMN_PORYGON2_ANIM_INDEX,
+        PKMN_BLISSEY_ANIM_INDEX,
+        PKMN_PUPITAR_ANIM_INDEX,
+        PKMN_GROVYLE_ANIM_INDEX,
+        PKMN_COMBUSKEN_ANIM_INDEX,
+        PKMN_MARSHTOMP_ANIM_INDEX,
+        PKMN_MIGHTYENA_ANIM_INDEX,
+        PKMN_LINOONE_ANIM_INDEX,
+        PKMN_SILCOON_ANIM_INDEX,
+        PKMN_CASCOON_ANIM_INDEX,
+        PKMN_LOMBRE_ANIM_INDEX,
+        PKMN_NUZLEAF_ANIM_INDEX,
+        PKMN_SWELLOW_ANIM_INDEX,
+        PKMN_PELIPPER_ANIM_INDEX,
+        PKMN_KIRLIA_ANIM_INDEX,
+        PKMN_MASQUERAIN_ANIM_INDEX,
+        PKMN_BRELOOM_ANIM_INDEX,
+        PKMN_VIGOROTH_ANIM_INDEX,
+        PKMN_NINJASK_ANIM_INDEX,
+        PKMN_SHEDINJA_ANIM_INDEX,
+        PKMN_LOUDRED_ANIM_INDEX,
+        PKMN_HARIYAMA_ANIM_INDEX,
+        PKMN_DELCATTY_ANIM_INDEX,
+        PKMN_LAIRON_ANIM_INDEX,
+        PKMN_MEDICHAM_ANIM_INDEX,
+        PKMN_MANECTRIC_ANIM_INDEX,
+        PKMN_SWALOT_ANIM_INDEX,
+        PKMN_SHARPEDO_ANIM_INDEX,
+        PKMN_WAILORD_ANIM_INDEX,
+        PKMN_CAMERUPT_ANIM_INDEX,
+        PKMN_GRUMPIG_ANIM_INDEX,
+        PKMN_VIBRAVA_ANIM_INDEX,
+        PKMN_CACTURNE_ANIM_INDEX,
+        PKMN_ALTARIA_ANIM_INDEX,
+        PKMN_WHISCASH_ANIM_INDEX,
+        PKMN_CRAWDAUNT_ANIM_INDEX,
+        PKMN_CLAYDOL_ANIM_INDEX,
+        PKMN_CRADILY_ANIM_INDEX,
+        PKMN_ARMALDO_ANIM_INDEX,
+        PKMN_MILOTIC_ANIM_INDEX,
+        PKMN_BANETTE_ANIM_INDEX,
+        PKMN_DUSCLOPS_ANIM_INDEX,
+        PKMN_GLALIE_ANIM_INDEX,
+        PKMN_SEALEO_ANIM_INDEX,
+        PKMN_HUNTAIL_ANIM_INDEX,
+        PKMN_GOREBYSS_ANIM_INDEX,
+        PKMN_SHELGON_ANIM_INDEX,
+        PKMN_METANG_ANIM_INDEX,
+        PKMN_GROTLE_ANIM_INDEX,
+        PKMN_MONFERNO_ANIM_INDEX,
+        PKMN_PRINPLUP_ANIM_INDEX,
+        PKMN_STARAVIA_ANIM_INDEX,
+        PKMN_BIBAREL_ANIM_INDEX,
+        PKMN_KRICKETUNE_ANIM_INDEX,
+        PKMN_LUXIO_ANIM_INDEX,
+        PKMN_ROSERADE_ANIM_INDEX,
+        PKMN_RAMPARDOS_ANIM_INDEX,
+        PKMN_BASTIODON_ANIM_INDEX,
+        PKMN_WORMADAM_ANIM_INDEX,
+        PKMN_MOTHIM_ANIM_INDEX,
+        PKMN_VESPIQUEN_ANIM_INDEX,
+        PKMN_FLOATZEL_ANIM_INDEX,
+        PKMN_CHERRIM_ANIM_INDEX,
+        PKMN_GASTRODON_ANIM_INDEX,
+        PKMN_AMBIPOM_ANIM_INDEX,
+        PKMN_DRIFBLIM_ANIM_INDEX,
+        PKMN_LOPUNNY_ANIM_INDEX,
+        PKMN_MISMAGIUS_ANIM_INDEX,
+        PKMN_HONCHKROW_ANIM_INDEX,
+        PKMN_PURUGLY_ANIM_INDEX,
+        PKMN_SKUNTANK_ANIM_INDEX,
+        PKMN_BRONZONG_ANIM_INDEX,
+        PKMN_GABITE_ANIM_INDEX,
+        PKMN_HIPPOWDON_ANIM_INDEX,
+        PKMN_DRAPION_ANIM_INDEX,
+        PKMN_TOXICROAK_ANIM_INDEX,
+        PKMN_LUMINEON_ANIM_INDEX,
+        PKMN_ABOMASNOW_ANIM_INDEX,
+        PKMN_WEAVILE_ANIM_INDEX,
+        PKMN_LICKILICKY_ANIM_INDEX,
+        PKMN_TANGROWTH_ANIM_INDEX,
+        PKMN_ELECTIVIRE_ANIM_INDEX,
+        PKMN_MAGMORTAR_ANIM_INDEX,
+        PKMN_TOGEKISS_ANIM_INDEX,
+        PKMN_YANMEGA_ANIM_INDEX,
+        PKMN_LEAFEON_ANIM_INDEX,
+        PKMN_GLACEON_ANIM_INDEX,
+        PKMN_GLISCOR_ANIM_INDEX,
+        PKMN_PROBOPASS_ANIM_INDEX,
+        PKMN_FROSLASS_ANIM_INDEX,
+        PKMN_MANAPHY_ANIM_INDEX,
+        PKMN_SERVINE_ANIM_INDEX,
+        PKMN_PIGNITE_ANIM_INDEX,
+        PKMN_DEWOTT_ANIM_INDEX,
+        PKMN_WATCHOG_ANIM_INDEX,
+        PKMN_HERDIER_ANIM_INDEX,
+        PKMN_LIEPARD_ANIM_INDEX,
+        PKMN_SIMISAGE_ANIM_INDEX,
+        PKMN_SIMISEAR_ANIM_INDEX,
+        PKMN_SIMIPOUR_ANIM_INDEX,
+        PKMN_MUSHARNA_ANIM_INDEX,
+        PKMN_TRANQUILL_ANIM_INDEX,
+        PKMN_ZEBSTRIKA_ANIM_INDEX,
+        PKMN_BOLDORE_ANIM_INDEX,
+        PKMN_SWOOBAT_ANIM_INDEX,
+        PKMN_EXCADRILL_ANIM_INDEX,
+        PKMN_GURDURR_ANIM_INDEX,
+        PKMN_PALPITOAD_ANIM_INDEX,
+        PKMN_SWADLOON_ANIM_INDEX,
+        PKMN_WHIRLIPEDE_ANIM_INDEX,
+        PKMN_WHIMSICOTT_ANIM_INDEX,
+        PKMN_LILLIGANT_ANIM_INDEX,
+        PKMN_KROKOROK_ANIM_INDEX,
+        PKMN_DARMANITAN_ANIM_INDEX,
+        PKMN_CRUSTLE_ANIM_INDEX,
+        PKMN_SCRAFTY_ANIM_INDEX,
+        PKMN_COFAGRIGUS_ANIM_INDEX,
+        PKMN_CARRACOSTA_ANIM_INDEX,
+        PKMN_ARCHEOPS_ANIM_INDEX,
+        PKMN_GARBODOR_ANIM_INDEX,
+        PKMN_ZOROARK_ANIM_INDEX,
+        PKMN_CINCCINO_ANIM_INDEX,
+        PKMN_GOTHORITA_ANIM_INDEX,
+        PKMN_DUOSION_ANIM_INDEX,
+        PKMN_SWANNA_ANIM_INDEX,
+        PKMN_VANILLISH_ANIM_INDEX,
+        PKMN_SAWSBUCK_ANIM_INDEX,
+        PKMN_ESCAVALIER_ANIM_INDEX,
+        PKMN_AMOONGUSS_ANIM_INDEX,
+        PKMN_JELLICENT_ANIM_INDEX,
+        PKMN_GALVANTULA_ANIM_INDEX,
+        PKMN_FERROTHORN_ANIM_INDEX,
+        PKMN_KLANG_ANIM_INDEX,
+        PKMN_EELEKTRIK_ANIM_INDEX,
+        PKMN_BEHEEYEM_ANIM_INDEX,
+        PKMN_LAMPENT_ANIM_INDEX,
+        PKMN_FRAXURE_ANIM_INDEX,
+        PKMN_BEARTIC_ANIM_INDEX,
+        PKMN_ACCELGOR_ANIM_INDEX,
+        PKMN_MIENSHAO_ANIM_INDEX,
+        PKMN_GOLURK_ANIM_INDEX,
+        PKMN_BISHARP_ANIM_INDEX,
+        PKMN_BRAVIARY_ANIM_INDEX,
+        PKMN_MANDIBUZZ_ANIM_INDEX,
+        PKMN_ZWEILOUS_ANIM_INDEX,
+        PKMN_VOLCARONA_ANIM_INDEX
+    };
+    static constexpr animation::animation_evolution_stage_indices_type_t pkmn_evol_stage_stageiii_indices[] ASSETS_PKMN_EVOL_DATA_SECTION = {
+        PKMN_VENUSAUR_ANIM_INDEX,
+        PKMN_CHARIZARD_ANIM_INDEX,
+        PKMN_BLASTOISE_ANIM_INDEX,
+        PKMN_BUTTERFREE_ANIM_INDEX,
+        PKMN_BEEDRILL_ANIM_INDEX,
+        PKMN_PIDGEOT_ANIM_INDEX,
+        PKMN_NIDOQUEEN_ANIM_INDEX,
+        PKMN_NIDOKING_ANIM_INDEX,
+        PKMN_VILEPLUME_ANIM_INDEX,
+        PKMN_POLIWRATH_ANIM_INDEX,
+        PKMN_ALAKAZAM_ANIM_INDEX,
+        PKMN_MACHAMP_ANIM_INDEX,
+        PKMN_VICTREEBEL_ANIM_INDEX,
+        PKMN_GOLEM_ANIM_INDEX,
+        PKMN_GENGAR_ANIM_INDEX,
+        PKMN_DRAGONITE_ANIM_INDEX,
+        PKMN_MEGANIUM_ANIM_INDEX,
+        PKMN_TYPHLOSION_ANIM_INDEX,
+        PKMN_FERALIGATR_ANIM_INDEX,
+        PKMN_CROBAT_ANIM_INDEX,
+        PKMN_AMPHAROS_ANIM_INDEX,
+        PKMN_BELLOSSOM_ANIM_INDEX,
+        PKMN_POLITOED_ANIM_INDEX,
+        PKMN_JUMPLUFF_ANIM_INDEX,
+        PKMN_KINGDRA_ANIM_INDEX,
+        PKMN_TYRANITAR_ANIM_INDEX,
+        PKMN_SCEPTILE_ANIM_INDEX,
+        PKMN_BLAZIKEN_ANIM_INDEX,
+        PKMN_SWAMPERT_ANIM_INDEX,
+        PKMN_BEAUTIFLY_ANIM_INDEX,
+        PKMN_DUSTOX_ANIM_INDEX,
+        PKMN_LUDICOLO_ANIM_INDEX,
+        PKMN_SHIFTRY_ANIM_INDEX,
+        PKMN_GARDEVOIR_ANIM_INDEX,
+        PKMN_SLAKING_ANIM_INDEX,
+        PKMN_EXPLOUD_ANIM_INDEX,
+        PKMN_AGGRON_ANIM_INDEX,
+        PKMN_FLYGON_ANIM_INDEX,
+        PKMN_WALREIN_ANIM_INDEX,
+        PKMN_SALAMENCE_ANIM_INDEX,
+        PKMN_METAGROSS_ANIM_INDEX,
+        PKMN_TORTERRA_ANIM_INDEX,
+        PKMN_INFERNAPE_ANIM_INDEX,
+        PKMN_EMPOLEON_ANIM_INDEX,
+        PKMN_STARAPTOR_ANIM_INDEX,
+        PKMN_LUXRAY_ANIM_INDEX,
+        PKMN_GARCHOMP_ANIM_INDEX,
+        PKMN_MAGNEZONE_ANIM_INDEX,
+        PKMN_RHYPERIOR_ANIM_INDEX,
+        PKMN_MAMOSWINE_ANIM_INDEX,
+        PKMN_PORYGON_Z_ANIM_INDEX,
+        PKMN_GALLADE_ANIM_INDEX,
+        PKMN_DUSKNOIR_ANIM_INDEX,
+        PKMN_SERPERIOR_ANIM_INDEX,
+        PKMN_EMBOAR_ANIM_INDEX,
+        PKMN_SAMUROTT_ANIM_INDEX,
+        PKMN_STOUTLAND_ANIM_INDEX,
+        PKMN_UNFEZANT_ANIM_INDEX,
+        PKMN_GIGALITH_ANIM_INDEX,
+        PKMN_CONKELDURR_ANIM_INDEX,
+        PKMN_SEISMITOAD_ANIM_INDEX,
+        PKMN_LEAVANNY_ANIM_INDEX,
+        PKMN_SCOLIPEDE_ANIM_INDEX,
+        PKMN_KROOKODILE_ANIM_INDEX,
+        PKMN_GOTHITELLE_ANIM_INDEX,
+        PKMN_REUNICLUS_ANIM_INDEX,
+        PKMN_VANILLUXE_ANIM_INDEX,
+        PKMN_KLINKLANG_ANIM_INDEX,
+        PKMN_EELEKTROSS_ANIM_INDEX,
+        PKMN_CHANDELURE_ANIM_INDEX,
+        PKMN_HAXORUS_ANIM_INDEX,
+        PKMN_HYDREIGON_ANIM_INDEX
+    };
+    animation::animation_evolution_stage_indices_t get_pkmn_evolution_stage_indices(animation::animation_pkmn_evolution_stage_t stage) {
+        switch (stage) {
+            case animation::animation_pkmn_evolution_stage_t::Baby:
+                return { pkmn_evol_stage_baby_indices, LEN_ARRAY(pkmn_evol_stage_baby_indices) };
+            case animation::animation_pkmn_evolution_stage_t::StageI:
+                return { pkmn_evol_stage_stagei_indices, LEN_ARRAY(pkmn_evol_stage_stagei_indices) };
+            case animation::animation_pkmn_evolution_stage_t::StageII:
+                return { pkmn_evol_stage_stageii_indices, LEN_ARRAY(pkmn_evol_stage_stageii_indices) };
+            case animation::animation_pkmn_evolution_stage_t::StageIII:
+                return { pkmn_evol_stage_stageiii_indices, LEN_ARRAY(pkmn_evol_stage_stageiii_indices) };
+            default:
+                break;
+        }
+        return {};
     }
 }
 

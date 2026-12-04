@@ -3,6 +3,7 @@
 
 #include "animation_shared_memory.h"
 #include "config/config.h"
+#include "platform/input/input_shared_memory.h"
 #include "utils/random.h"
 #include "utils/system_memory.h"
 

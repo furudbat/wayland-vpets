@@ -647,3 +647,53 @@ audio_happy_peak=0.7
   }
 }
 #endif
+#ifdef FEATURE_EVOLUTION
+TEST_CASE("random_stage") {
+  using namespace bongocat;
+  using stage_type_t = animation::animation_evolution_stage_t::type_t;
+
+  SUBCASE("default is Any (disabled)") {
+    const auto cfg = config_load_ok("");
+    CHECK(cfg.random_stage.type == stage_type_t::None);
+  }
+  SUBCASE("empty and Any disable it") {
+    const auto empty = config_load_ok("random=1\nrandom_stage=\n");
+    CHECK(empty.random_stage.type == stage_type_t::None);
+    const auto any = config_load_ok("random=1\nrandom_stage=Any\n");
+    CHECK(any.random_stage.type == stage_type_t::None);
+  }
+  SUBCASE("invalid value") {
+    platform::input::input_context_t input;
+    auto res = config::load_from_string("random=1\nrandom_stage=Foo\n", input);
+    CHECK(has_flag(res.result.errors, config::config_parsing_error_t::InvalidRandomStage));
+    CHECK(res.config.random_stage.type == stage_type_t::None);
+  }
+#  ifdef FEATURE_DMALL_EMBEDDED_ASSETS
+  SUBCASE("dm stage with dm set") {
+    const auto cfg = config_load_ok("animation_name=dmall:Tyranomon\nrandom=1\nrandom_stage=Child\n");
+    CHECK(cfg.random_stage == animation::animation_evolution_stage_t{animation::animation_dm_evolution_stage_t::Child});
+  }
+  SUBCASE("random_stage before animation_name") {
+    const auto cfg = config_load_ok("random_stage=Adult\nanimation_name=dmall:Tyranomon\nrandom=1\n");
+    CHECK(cfg.random_stage == animation::animation_evolution_stage_t{animation::animation_dm_evolution_stage_t::Adult});
+  }
+  SUBCASE("pkmn stage with dm set is reset") {
+    platform::input::input_context_t input;
+    auto res = config::load_from_string("animation_name=dmall:Tyranomon\nrandom=1\nrandom_stage=StageI\n", input);
+    CHECK(res.config.random_stage.type == stage_type_t::None);
+  }
+#  endif
+#  ifdef FEATURE_PKMN_EMBEDDED_ASSETS
+  SUBCASE("pkmn stage with pkmn set") {
+    const auto cfg = config_load_ok("animation_name=pkmn:Pikachu\nrandom=1\nrandom_stage=StageII\n");
+    CHECK(cfg.random_stage ==
+          animation::animation_evolution_stage_t{animation::animation_pkmn_evolution_stage_t::StageII});
+  }
+  SUBCASE("dm stage with pkmn set is reset") {
+    platform::input::input_context_t input;
+    auto res = config::load_from_string("animation_name=pkmn:Pikachu\nrandom=1\nrandom_stage=Child\n", input);
+    CHECK(res.config.random_stage.type == stage_type_t::None);
+  }
+#  endif
+}
+#endif

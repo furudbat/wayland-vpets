@@ -3,6 +3,15 @@
 # @NOTE: pokeapi must run localy
 POKEAPI_URL=http://localhost/api/v2
 
+# Stage from the pokeapi evolution chain (animation::animation_pkmn_evolution_stage_t):
+#   baby pokemon (is_baby, e.g. pichu)   -> Baby
+#   1st non-baby stage (e.g. pikachu)     -> StageI
+#   2nd non-baby stage (e.g. raichu)      -> StageII
+#   3rd non-baby stage (e.g. venusaur)    -> StageIII
+#   not found                             -> Unknown
+# (Mega is a form, not a species: no mega sprites in the sets)
+STAGE_ENUMS=(Baby StageI StageII StageIII Mega Gmax Unknown)
+
 # === Usage Check ===
 if [[ $# -lt 3 ]]; then
     echo "Usage: $0 <input-dir> <og-input-dir> <output-source> <meta-json>"
@@ -109,6 +118,7 @@ done
 INDEX=$START_INDEX
 
 CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT=""
+declare -A STAGE_INDICES
 
 MAX_COLS=0
 # === Process all PNGs ===
@@ -185,7 +195,27 @@ for FILE in "$INPUT_DIR"/*.png; do
         echo "⚠️ No evolution chain for $PKMN_NAME" >&2
         continue
     fi
-    NEXT_NAMES=$(curl -s "$CHAIN_URL" | jq -r --arg name "$PKMN_NAME" '
+    CHAIN_JSON=$(curl -fsS "$CHAIN_URL")
+    STAGE=$(echo "$CHAIN_JSON" | jq -r --arg name "$PKMN_NAME" '
+      # depth = number of non-baby stages up to (and including) $n
+      def find($n; $d):
+        ($d + (if .is_baby then 0 else 1 end)) as $nd
+        | if .species.name == $n then { baby: .is_baby, depth: $nd }
+          else (.evolves_to[]? | find($n; $nd)) end;
+
+      (first(.chain | find($name; 0)) // null)
+      | if . == null then "Unknown"
+        elif .baby then "Baby"
+        elif .depth == 1 then "StageI"
+        elif .depth == 2 then "StageII"
+        elif .depth == 3 then "StageIII"
+        else "Unknown" end
+    ')
+    [ -z "$STAGE" ] && STAGE="Unknown"
+    [ "$STAGE" == "Unknown" ] && echo "⚠️ No stage found for $PKMN_NAME" >&2
+    STAGE_INDICES["$STAGE"]+="${MACRO_PREFIX}_ANIM_INDEX, "
+
+    NEXT_NAMES=$(echo "$CHAIN_JSON" | jq -r --arg name "$PKMN_NAME" '
       def walk($from):
         if .species.name == $from then
           .evolves_to[]? | .species.name
@@ -197,7 +227,7 @@ for FILE in "$INPUT_DIR"/*.png; do
     ')
     #sleep $((30 + RANDOM % 15))
 
-    EVOL_DATA=$(curl -fsS "$CHAIN_URL" | jq -c --arg name "$PKMN_NAME" '
+    EVOL_DATA=$(echo "$CHAIN_JSON" | jq -c --arg name "$PKMN_NAME" '
       def walk($from):
         if .species.name == $from then
           .evolves_to[]? |
@@ -260,13 +290,14 @@ for FILE in "$INPUT_DIR"/*.png; do
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}        {\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            // Stage: ${STAGE}\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .conditions = { .next_evolution_time_sec = -1, .min_lvl = ${REQ_LEVEL} },\n"
+    CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .stage = animation::animation_pkmn_evolution_stage_t::${STAGE},\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .num_animation_indices = ${num_animation_indices},\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            .animation_indices = {\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}                ${ANIMATION_INDICES_STR}\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}            },\n"
     CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT="${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}        },\n"
 
-    echo "Add $NUMBER $PKMN_NAME with $num_animation_indices evols; lvl: $REQ_LEVEL"
+    echo "Add $NUMBER $PKMN_NAME ($STAGE) with $num_animation_indices evols; lvl: $REQ_LEVEL"
 
     ((INDEX++))
 done
@@ -279,22 +310,27 @@ echo >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "/// @NOTE: Generated evolution data $ASSETS_PREFIX" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "namespace bongocat::assets {" >> "$CPP_SOURCE_GET_EVOL_OUT"
-# compact storage with the same field names as animation::animation_evolution_data_t (80 B -> 40 B per sprite),
+# compact storage with the same field names as animation::animation_evolution_data_t,
 # out-of-range values are a narrowing error at compile time
 cat >> "$CPP_SOURCE_GET_EVOL_OUT" <<'EOF'
       struct compact_evolution_conditions_t {
-          int32_t next_evolution_time_sec{-1};
-          int8_t min_lvl{-1};
+          platform::time_sec_t next_evolution_time_sec{-1};  // max. 273600 (see vpets.db)
+          int16_t min_lvl{-1};                               // max. MAX_ANIMATION_EVOLUTION_LEVEL
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_LEVEL < INT16_MAX);
       struct compact_evolution_data_t {
           compact_evolution_conditions_t conditions;
-          uint8_t num_animation_indices{0};
-          int16_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};
+          animation::animation_pkmn_evolution_stage_t stage{animation::animation_pkmn_evolution_stage_t::Unknown};
+          uint8_t num_animation_indices{0};                                       // max. MAX_ANIMATION_EVOLUTION_INDICIES
+          animation::animation_evolution_stage_indices_type_t animation_indices[animation::MAX_ANIMATION_EVOLUTION_INDICIES]{};  // max. *_ANIM_COUNT-1
       };
+      static_assert(animation::MAX_ANIMATION_EVOLUTION_INDICIES < UINT8_MAX);
       static animation::animation_evolution_data_t expand_evolution_data(const compact_evolution_data_t& data) {
           animation::animation_evolution_data_t ret;
           ret.conditions.next_evolution_time_sec = data.conditions.next_evolution_time_sec;
           ret.conditions.min_lvl = data.conditions.min_lvl;
+          ret.current_stage = data.stage;
+          assert(data.num_animation_indices <= animation::MAX_ANIMATION_EVOLUTION_INDICIES);
           ret.num_animation_indices = data.num_animation_indices;
           for (size_t i = 0; i < animation::MAX_ANIMATION_EVOLUTION_INDICIES; ++i) {
               ret.animation_indices[i] = data.animation_indices[i];
@@ -305,6 +341,7 @@ EOF
 echo "    static constexpr compact_evolution_data_t ${ASSETS_PREFIX_LOWER}_evol_data_table[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo -e "${CPP_SOURCE_GET_EVOL_DATA_TABLE_OUT}" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "    static_assert(${ASSETS_PREFIX_UPPER}_ANIM_COUNT < UINT16_MAX, \"anim index does not fit in compact uint16_t\");" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "    animation::animation_evolution_data_t ${GET_EVOL_DATA_FUNC_NAME}(size_t index) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        using namespace assets;" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        assert(LEN_ARRAY(${ASSETS_PREFIX_LOWER}_evol_data_table) == ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURCE_GET_EVOL_OUT"
@@ -312,6 +349,31 @@ echo "        assert(index < ${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURC
 echo "        auto result = expand_evolution_data(${ASSETS_PREFIX_LOWER}_evol_data_table[index]);" >> "$CPP_SOURCE_GET_EVOL_OUT"
 #echo "        platform::details::asset_unload(${ASSETS_PREFIX_LOWER}_evol_data_table, sizeof(animation::animation_evolution_data_t)*${ASSETS_PREFIX_UPPER}_ANIM_COUNT);" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo "        return result;" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo '    }' >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo >> "$CPP_SOURCE_GET_EVOL_OUT"
+
+# === Per-stage index tables ===
+GET_EVOL_STAGE_INDICES_FUNC_NAME="get_${ASSETS_PREFIX_LOWER}_evolution_stage_indices"
+CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT=""
+for STAGE_ENUM in "${STAGE_ENUMS[@]}"; do
+    STAGE_LIST="${STAGE_INDICES[$STAGE_ENUM]}"
+    [ -z "$STAGE_LIST" ] && continue
+    STAGE_LIST="${STAGE_LIST%, }"
+    STAGE_ENUM_LOWER=$(echo "$STAGE_ENUM" | tr '[:upper:]' '[:lower:]')
+    STAGE_TABLE_NAME="${ASSETS_PREFIX_LOWER}_evol_stage_${STAGE_ENUM_LOWER}_indices"
+    echo "    static constexpr animation::animation_evolution_stage_indices_type_t ${STAGE_TABLE_NAME}[] ASSETS_${ASSETS_PREFIX_UPPER}_EVOL_DATA_SECTION = {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    echo "        ${STAGE_LIST//, /,$'\n'        }" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    echo "    };" >> "$CPP_SOURCE_GET_EVOL_OUT"
+    CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT="${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}            case animation::animation_pkmn_evolution_stage_t::${STAGE_ENUM}:\n"
+    CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT="${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}                return { ${STAGE_TABLE_NAME}, LEN_ARRAY(${STAGE_TABLE_NAME}) };\n"
+done
+echo "    animation::animation_evolution_stage_indices_t ${GET_EVOL_STAGE_INDICES_FUNC_NAME}(animation::animation_pkmn_evolution_stage_t stage) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        switch (stage) {" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo -ne "${CPP_SOURCE_GET_EVOL_STAGE_CASES_OUT}" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "            default:" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "                break;" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        }" >> "$CPP_SOURCE_GET_EVOL_OUT"
+echo "        return {};" >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo '    }' >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo '}' >> "$CPP_SOURCE_GET_EVOL_OUT"
 echo >> "$CPP_SOURCE_GET_EVOL_OUT"

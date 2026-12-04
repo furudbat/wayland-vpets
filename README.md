@@ -49,14 +49,6 @@ The AUR packages build without audio support by default.
 Set `_with_audio=true` to build the audio module (adds `libpipewire` and `fftw` as dependencies):
 
 ```bash
-git clone https://aur.archlinux.org/wpets.git     # or wpets-git.git
-cd wpets
-_with_audio=true makepkg -si
-```
-
-With an AUR helper, pass the option through the environment:
-
-```bash
 _with_audio=true yay -S wpets   # or wpets-git
 ```
 
@@ -162,6 +154,7 @@ sudo cmake --install build
 
 ### With Audio Component
 
+**Building from Source:**
 ```bash
 git clone https://github.com/furudbat/wayland-vpets.git
 cd wayland-vpets
@@ -178,6 +171,14 @@ A source install names the binaries `bongocat`, `bongocat-all`,
 `bongocat-pkmn`, ... and `bongocat-find-devices`; the `wpets-*` names come from the AUR package.
 
 > ⚠️ If you already have [bongocat](https://github.com/saatvik333/wayland-bongocat) installed, a system-wide install with cmake may conflict.
+
+**Building from AUR:**
+```bash
+git clone https://aur.archlinux.org/wpets.git     # or wpets-git.git
+cd wpets
+_with_audio=true makepkg -si
+```
+
 
 <details>
 <summary>Alternative permissions setup (experimental, setgid)</summary>

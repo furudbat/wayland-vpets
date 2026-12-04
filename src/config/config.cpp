@@ -179,6 +179,7 @@ static constexpr const char MIRROR_X_KEY[] CONFIG_LOCAL_STRING_SECTION = "mirror
 static constexpr const char MIRROR_Y_KEY[] CONFIG_LOCAL_STRING_SECTION = "mirror_y";
 static constexpr const char RANDOM_KEY[] CONFIG_LOCAL_STRING_SECTION = "random";
 static constexpr const char RANDOM_ON_RELOAD_KEY[] CONFIG_LOCAL_STRING_SECTION = "random_on_reload";
+static constexpr const char RANDOM_STAGE_KEY[] CONFIG_LOCAL_STRING_SECTION = "random_stage";
 static constexpr const char ENABLE_ANTIALIASING_KEY[] CONFIG_LOCAL_STRING_SECTION = "enable_antialiasing";
 static constexpr const char UPDATE_RATE_KEY[] CONFIG_LOCAL_STRING_SECTION = "update_rate";
 static constexpr const char CPU_THRESHOLD_KEY[] CONFIG_LOCAL_STRING_SECTION = "cpu_threshold";
@@ -1024,6 +1025,51 @@ static config_parse_result_t config_validate_enums(config_t& config) {
       config.evolution_speed_factor = 1.0;
       ret = config_add_parse_error(ret, config_parsing_error_t::InvalidEvolutionSpeed);
     }
+
+    // Validate random_stage (see matching set of animation_name)
+    {
+      using animation::animation_dm_evolution_stage_t;
+      using animation::animation_pkmn_evolution_stage_t;
+      using stage_type_t = animation::animation_evolution_stage_t::type_t;
+      switch (config.random_stage.type) {
+      case stage_type_t::None:
+        break;
+      case stage_type_t::Dm:
+        if (config.random_stage.level < animation_dm_evolution_stage_t::Egg ||
+            config.random_stage.level > animation_dm_evolution_stage_t::SuperUltimate) {
+          BONGOCAT_LOG_WARNING("Invalid %s %d, resetting to '%s'", RANDOM_STAGE_KEY,
+                               static_cast<int>(config.random_stage.level), RANDOM_STAGE_ANY_STR);
+          config.random_stage = animation::animation_evolution_stage_t{};
+          ret = config_add_parse_error(ret, config_parsing_error_t::InvalidRandomStage);
+        } else if (config.animation_sprite_sheet_layout != config_animation_sprite_sheet_layout_t::Dm) {
+          BONGOCAT_LOG_WARNING("Invalid %s '%s', only for dm sets (dm, dm20, pen, ...), resetting to '%s'",
+                               RANDOM_STAGE_KEY, to_string(config.random_stage), RANDOM_STAGE_ANY_STR);
+          config.random_stage = animation::animation_evolution_stage_t{};
+          ret = config_add_parse_error(ret, config_parsing_error_t::InvalidRandomStage);
+        }
+        break;
+      case stage_type_t::Pkmn:
+        if (config.random_stage.stage < animation_pkmn_evolution_stage_t::Baby ||
+            config.random_stage.stage > animation_pkmn_evolution_stage_t::Gmax) {
+          BONGOCAT_LOG_WARNING("Invalid %s %d, resetting to '%s'", RANDOM_STAGE_KEY,
+                               static_cast<int>(config.random_stage.stage), RANDOM_STAGE_ANY_STR);
+          config.random_stage = animation::animation_evolution_stage_t{};
+          ret = config_add_parse_error(ret, config_parsing_error_t::InvalidRandomStage);
+        } else if (config.animation_sprite_sheet_layout != config_animation_sprite_sheet_layout_t::Pkmn &&
+                   !(config.animation_sprite_sheet_layout == config_animation_sprite_sheet_layout_t::Custom &&
+                     config.animation_custom_set == config_animation_custom_set_t::pmd)) {
+          BONGOCAT_LOG_WARNING("Invalid %s '%s', only for pkmn sets (pkmn, pmd), resetting to '%s'", RANDOM_STAGE_KEY,
+                               to_string(config.random_stage), RANDOM_STAGE_ANY_STR);
+          config.random_stage = animation::animation_evolution_stage_t{};
+          ret = config_add_parse_error(ret, config_parsing_error_t::InvalidRandomStage);
+        }
+        break;
+      }
+      if (config.random_stage.type != stage_type_t::None && !config.randomize_index) {
+        BONGOCAT_LOG_WARNING("%s '%s' is set, but %s is disabled; ignoring %s", RANDOM_STAGE_KEY,
+                             to_string(config.random_stage), RANDOM_KEY, RANDOM_STAGE_KEY);
+      }
+    }
   }
 
   return ret;
@@ -1696,6 +1742,44 @@ static config_parse_result_t config_parse_enum_key(config_t& config, const char 
       BONGOCAT_LOG_WARNING("Invalid %s '%s', using 'none'", EVOLUTION_KEY, value);
       config.evolution = evolution_time_mode_t::NONE;
       return config_parse_result_t(config_parsing_error_t::InvalidEvolution);
+    }
+  } else if (features::EnableEvolution && strcmp(key, RANDOM_STAGE_KEY) == 0) {
+    using animation::animation_dm_evolution_stage_t;
+    using animation::animation_pkmn_evolution_stage_t;
+    if (value[0] == '\0' || strcmp(value, RANDOM_STAGE_ANY_STR) == 0 || strcmp(value, "0") == 0) {
+      config.random_stage = animation::animation_evolution_stage_t{};
+    } else if (strcmp(value, RANDOM_STAGE_DM_EGG_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::Egg;
+    } else if (strcmp(value, RANDOM_STAGE_DM_BABY_I_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::BabyI;
+    } else if (strcmp(value, RANDOM_STAGE_DM_BABY_II_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::BabyII;
+    } else if (strcmp(value, RANDOM_STAGE_DM_CHILD_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::Child;
+    } else if (strcmp(value, RANDOM_STAGE_DM_ADULT_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::Adult;
+    } else if (strcmp(value, RANDOM_STAGE_DM_PERFECT_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::Perfect;
+    } else if (strcmp(value, RANDOM_STAGE_DM_ULTIMATE_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::Ultimate;
+    } else if (strcmp(value, RANDOM_STAGE_DM_SUPER_ULTIMATE_STR) == 0) {
+      config.random_stage = animation_dm_evolution_stage_t::SuperUltimate;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_BABY_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::Baby;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_STAGE_I_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::StageI;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_STAGE_II_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::StageII;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_STAGE_III_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::StageIII;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_MEGA_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::Mega;
+    } else if (strcmp(value, RANDOM_STAGE_PKMN_GMAX_STR) == 0) {
+      config.random_stage = animation_pkmn_evolution_stage_t::Gmax;
+    } else {
+      BONGOCAT_LOG_WARNING("Invalid %s '%s', using '%s'", RANDOM_STAGE_KEY, value, RANDOM_STAGE_ANY_STR);
+      config.random_stage = animation::animation_evolution_stage_t{};
+      return config_parse_result_t(config_parsing_error_t::InvalidRandomStage);
     }
   } else {
     return config_parse_result_t(config_parsing_info_t::UnknownConfigKey);
@@ -2529,6 +2613,7 @@ void set_defaults(config_t& config) {
   // cfg.update_fps = 0; // when 0 fallback to fps, use update_rate_ms
   cfg.randomize_index = false;
   cfg.randomize_on_reload = false;
+  cfg.random_stage = animation::animation_evolution_stage_t{};
   cfg.movement_wait_factor = DEFAULT_MOVEMENT_WAIT_FACTOR;
   cfg.screen_width = 0;
   cfg.custom_sprite_sheet_filename = BONGOCAT_NULLPTR;
@@ -2610,6 +2695,9 @@ static void config_log_summary(const config_t& config, [[maybe_unused]] const co
     break;
   }
   BONGOCAT_LOG_DEBUG("  FPS: %d, Opacity: %d, Random: %d", config.fps, config.overlay_opacity, config.randomize_index);
+  if constexpr (features::EnableEvolution) {
+    BONGOCAT_LOG_DEBUG("  Random Stage: %s", to_string(config.random_stage));
+  }
   BONGOCAT_LOG_DEBUG("  Mirror: X=%d, Y=%d", config.mirror_x, config.mirror_y);
   BONGOCAT_LOG_DEBUG("  Anti-aliasing: %s", config.enable_antialiasing ? "enabled" : "disabled");
   BONGOCAT_LOG_DEBUG("  Position: %s", to_string(config.overlay_position));

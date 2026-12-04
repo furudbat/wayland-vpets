@@ -1,8 +1,8 @@
 #ifndef BONGOCAT_ANIMATION_SHARED_MEMORY_H
 #define BONGOCAT_ANIMATION_SHARED_MEMORY_H
 
+#include "animation_evolution_stage.h"
 #include "config/config.h"
-#include "platform/input/input_shared_memory.h"
 #include "sprite_sheet.h"
 #include "utils/system_memory.h"
 #include "utils/time.h"
@@ -31,9 +31,15 @@ inline constexpr size_t MAX_ANIMATION_EVOLUTION_INDICIES = 15;
 static_assert(MAX_ANIMATION_EVOLUTION_INDICIES <= INT32_MAX);
 struct animation_evolution_data_t {
   animation_evolution_conditions_t conditions;
+  animation_evolution_stage_t current_stage{};
 
-  int32_t num_animation_indices{0};
-  int32_t animation_indices[MAX_ANIMATION_EVOLUTION_INDICIES];
+  size_t num_animation_indices{0};
+  size_t animation_indices[MAX_ANIMATION_EVOLUTION_INDICIES];
+};
+using animation_evolution_stage_indices_type_t = uint16_t;
+struct animation_evolution_stage_indices_t {
+  const animation_evolution_stage_indices_type_t *indices{BONGOCAT_NULLPTR};
+  size_t count{0};
 };
 struct animation_evolution_t {
   animation_evolution_data_t data;
@@ -50,7 +56,7 @@ struct animation_evolution_t {
   // bool _night_time{false};
 
   bool _evolution_pending{false};  ///< evolution got triggerred but state is not idle
-  int32_t _evolution_pending_animation_index{-1};
+  ssize_t _evolution_pending_animation_index{-1};
   bool _swap_animation{false};
 };
 
